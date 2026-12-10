@@ -5,8 +5,8 @@ These worked examples include saved outputs from the API.
 - [Analyzing Georgia data](analysis.ipynb): put infant mortality and the
   poverty rate side by side, check that two datasets share a key and years,
   read a dataset's notes, and pool rates from their counts.
-- [Estimate Georgia benefits](benefits.ipynb) uses synthetic cases from
-  the review API to demonstrate questions, dates and household batches.
+- [Estimate Georgia benefits](benefits.ipynb) walks through coverage,
+  follow-up questions, household batches and spreadsheet exports with synthetic cases.
 - [School zones and places](school-zones.ipynb): map a district's zones,
   find schools without a zone, check how precise the zones are, and locate
   points and addresses.

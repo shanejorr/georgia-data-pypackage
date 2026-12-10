@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from functools import lru_cache
@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 
 import pandas as pd
 
-from ._api import build_url, get_json, perform
+from ._api import Response, build_url, get_json, perform
 from ._errors import GCDError, GCDNotFoundError
 from ._frames import Frame, import_polars, records_to_table, to_frame
 from ._options import resolve_backend
@@ -31,7 +31,9 @@ _MONEY = (
     "utility_reimbursement_usd",
     "estimated_benefit_usd",
 )
-_RESULT = ("status", "reason", "ruleset_id", "amount_period", "source_ids", *_MONEY)
+_PROVENANCE = {"engine_revision": "string", "schedule_sha256": "string", "withdrawn": "boolean"}
+_REFERENCES = ("policy_references", "source_ids")
+_RESULT = ("status", "reason", "ruleset_id", "amount_period", *_PROVENANCE, *_REFERENCES, *_MONEY)
 _COMMON = ("as_of", "state", "case_id", "ruleset_id")
 
 
@@ -52,12 +54,21 @@ def _invalid_response() -> GCDError:
     return GCDError("Unexpected calculator response.", code="INVALID_RESPONSE")
 
 
-def _post(program: str, operation: str, body: dict[str, Any]) -> Any:
-    url = build_url(["benefits", program, operation])
+def _post(
+    program: str, operation: str, body: dict[str, Any], *, spreadsheet_safe: bool | None = None
+) -> Response:
+    query = {"spreadsheet_safe": [str(spreadsheet_safe).lower()]} if spreadsheet_safe else None
+    url = build_url(["benefits", program, operation], query)
+    accept = "text/csv" if spreadsheet_safe is not None else None
     # Suppress arbitrary API error bodies, which could contain submitted values.
-    response = perform("POST", url, json_body=body, service="benefits", cache=False)
+    response = perform("POST", url, json_body=body, accept=accept, service="benefits", cache=False)
     if response.status != 200:
         raise _invalid_response()
+    return response
+
+
+def _post_json(program: str, operation: str, body: dict[str, Any]) -> Any:
+    response = _post(program, operation, body)
     try:
         return response.json()
     except ValueError:
@@ -270,7 +281,8 @@ def benefit_coverage(
     -------
     DataFrame
         One row with status, scope, ruleset_id and dates (as_of, valid_from,
-        valid_until). The valid_until date is exclusive.
+        valid_until). The valid_until date is exclusive. Release details
+        include engine_revision, schedule_sha256 and withdrawn when reported.
         These public lookup arguments travel in a URL. Never include personal details.
 
     Examples
@@ -305,6 +317,7 @@ def benefit_coverage(
     if not isinstance(result, dict) or "status" not in result:
         raise _invalid_response()
     types = dict.fromkeys(["as_of", "valid_from", "valid_until"], "date")
+    types.update(_PROVENANCE)
     return to_frame(apply_schema_types(records_to_table([result]), types), backend)
 
 
@@ -404,15 +417,17 @@ def assess_benefit(benefit: str, *, include_trace: bool = False, **facts: Any) -
     include_trace : bool, optional
         Request a private trace of inputs, amounts and applied sources.
     **facts : keyword arguments
-        Confirmed facts, including as_of, state and an optional ruleset_id.
+        Structured, confirmed facts, including as_of, state and an optional ruleset_id.
         Supply zero and False explicitly. Omit missing facts.
 
     Returns
     -------
     dict
         The assessment with submitted_inputs, status, questions, ruleset_id,
-        amount_period, estimated_benefit_usd and source_ids. Pass confirmed facts
-        and the returned ruleset_id on the next call. Keep responses private.
+        amount_period, estimated_benefit_usd, source_ids and any policy_references.
+        The response includes engine_revision, schedule_sha256 and withdrawn when
+        reported. Pass confirmed facts and the returned ruleset_id on the next call.
+        Keep responses private.
 
     Examples
     --------
@@ -424,7 +439,7 @@ def assess_benefit(benefit: str, *, include_trace: bool = False, **facts: Any) -
     schema = _schema(benefit, set(facts), False)
     body = _facts(facts, schema, False)
     body["include_trace"] = include_trace
-    result = _post(benefit, "assess", body)
+    result = _post_json(benefit, "assess", body)
     if not isinstance(result, dict) or "status" not in result:
         raise _invalid_response()
     return result
@@ -435,28 +450,35 @@ def _result(records: list[dict[str, Any]], backend: str) -> Frame:
     columns = list(dict.fromkeys(key for row in records for key in row))
     fields = [k for k in columns if k not in _RESULT] + [k for k in _RESULT if k in columns]
     for row in records:
-        refs = row.get("source_ids")
-        if isinstance(refs, str):
-            try:
-                refs = json.loads(refs)
-            except ValueError:
-                raise _invalid_response() from None
-        if not isinstance(refs, list) or not all(isinstance(s, str) for s in refs):
-            raise _invalid_response()
-        row["source_ids"] = refs
-    table = records_to_table(records, fields=fields, list_cols=["source_ids"])
-    types = dict.fromkeys(_MONEY, "number")
+        for key in _REFERENCES:
+            if key == "policy_references" and key not in row:
+                continue
+            refs = row.get(key)
+            if isinstance(refs, str):
+                try:
+                    refs = json.loads(refs)
+                except ValueError:
+                    raise _invalid_response() from None
+            if not isinstance(refs, list) or not all(isinstance(s, str) for s in refs):
+                raise _invalid_response()
+            row[key] = refs
+    table = records_to_table(records, fields=fields, list_cols=_REFERENCES)
+    types = _PROVENANCE | dict.fromkeys(_MONEY, "number")
     types.update(
         dict.fromkeys(["case_id", "unit_zip", "ruleset_id", "submitted_ruleset_id"], "string")
     )
     return to_frame(apply_schema_types(table, types), backend)
 
 
-def _estimate(
-    program: str, data: Frame | None, backend: str | None, facts: dict[str, Any], *, typed: bool
-) -> Frame:
+def _case_batches(
+    program: str,
+    data: Frame | None,
+    facts: dict[str, Any],
+    *,
+    typed: bool,
+    single_batch: bool = False,
+) -> Iterator[list[dict[str, Any]]]:
     _id(program)
-    backend = _backend(backend)
     facts = {k: v for k, v in facts.items() if v is not None}
     if data is None:
         columns: list[str] = []
@@ -474,9 +496,10 @@ def _estimate(
             raise ValueError("A fact cannot appear in both data and named arguments.")
     else:
         raise TypeError("data must be a pandas or Polars DataFrame.")
+    if single_batch and count > _BATCH:
+        raise ValueError(f"CSV export accepts at most {_BATCH:,} cases per call.")
     schema = _schema(program, set(columns).union(facts), typed)
     shared = _facts(facts, schema, typed)
-    records: list[dict[str, Any]] = []
     for start in range(0, count, _BATCH):
         if data is None or not columns:
             cases = [shared] * min(_BATCH, count - start)
@@ -486,7 +509,16 @@ def _estimate(
             else:
                 chunk = data.slice(start, _BATCH).to_dicts()
             cases = [shared | _facts(row, schema, False) for row in chunk]
-        result = _post(program, "estimate", {"rows": cases})
+        yield cases
+
+
+def _estimate(
+    program: str, data: Frame | None, backend: str | None, facts: dict[str, Any], *, typed: bool
+) -> Frame:
+    backend = _backend(backend)
+    records: list[dict[str, Any]] = []
+    for cases in _case_batches(program, data, facts, typed=typed):
+        result = _post_json(program, "estimate", {"rows": cases})
         if (
             not isinstance(result, list)
             or len(result) != len(cases)
@@ -538,6 +570,9 @@ def estimate_benefit(
     DataFrame
         One row per input, in order, with submitted facts, status, reason,
         ruleset_id, amount_period, source_ids and estimated_benefit_usd.
+        When reported, engine_revision identifies the running code,
+        schedule_sha256 identifies the selected schedule, and withdrawn marks
+        its withdrawal status. policy_references is a list of supplemental URLs.
         Only estimated and ineligible are resolved. A missing amount for
         needs_input, invalid_input or unavailable_rules must stay missing.
         Voucher results include the payment standard and utility allowance,
@@ -545,7 +580,7 @@ def estimate_benefit(
 
     See Also
     --------
-    assess_benefit, benefit_coverage, benefit_inputs, benefits
+    assess_benefit, benefit_coverage, benefit_inputs, benefits, estimate_benefit_csv
 
     Examples
     --------
@@ -553,3 +588,55 @@ def estimate_benefit(
     ...                  issued_package="child", substitution="none")  # doctest: +SKIP
     """
     return _estimate(benefit, data, backend, facts, typed=False)
+
+
+def estimate_benefit_csv(
+    benefit: str, *, data: Frame | None = None, spreadsheet_safe: bool = False, **facts: Any
+) -> str:
+    """Return the API's CSV export for up to 1,000 cases of one benefit.
+
+    Parameters
+    ----------
+    benefit : str
+        Exact benefit_id from benefits().
+    data : pandas or Polars DataFrame, optional
+        One to 1,000 cases, with the same columns as estimate_benefit.
+    spreadsheet_safe : bool, optional
+        Set True for a spreadsheet. The API prefixes potentially formula-like
+        text cells and headers with an apostrophe. False returns raw CSV.
+    **facts : keyword arguments
+        One case or facts shared by all rows. Include ruleset_id here or in data
+        to pin a dated schedule.
+
+    Returns
+    -------
+    str
+        CSV text in input order. Missing amounts are blank. Source IDs and
+        policy references are JSON arrays encoded as text in their CSV fields.
+        The export contains submitted facts. Keep it private.
+
+    See Also
+    --------
+    estimate_benefit, assess_benefit
+
+    Examples
+    --------
+    >>> csv_text = estimate_benefit_csv(  # doctest: +SKIP
+    ...     "wic_produce", as_of="2027-01-01", state="GA",
+    ...     issued_package="child", substitution="none", spreadsheet_safe=True,
+    ... )
+    """
+    if not isinstance(spreadsheet_safe, bool):
+        raise TypeError("Use a boolean for spreadsheet_safe.")
+    cases = next(_case_batches(benefit, data, facts, typed=False, single_batch=True))
+    response = _post(benefit, "estimate", {"rows": cases}, spreadsheet_safe=spreadsheet_safe)
+    if response.headers.get("content-type", "").split(";")[0] != "text/csv":
+        raise _invalid_response()
+    if spreadsheet_safe and response.headers.get("content-disposition") != (
+        'attachment; filename="benefits-spreadsheet.csv"'
+    ):
+        raise _invalid_response()
+    try:
+        return response.text
+    except UnicodeDecodeError:
+        raise _invalid_response() from None

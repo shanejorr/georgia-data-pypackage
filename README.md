@@ -141,8 +141,10 @@ Find programs with `gcd.benefits()` and fields with
 `gcd.benefit_inputs("snap")`. Pass a pandas or Polars table to
 `gcd.estimate_snap(data=cases)` or `gcd.estimate_benefit("snap", data=cases)`.
 Start partial cases with `gcd.assess_benefit()`. A missing amount is
-unresolved. See the [benefits guide](https://georgiacivicdata.org/py/articles/benefits.html)
-for coverage, questions, batches and privacy.
+unresolved. Use `gcd.estimate_benefit_csv()` with `spreadsheet_safe=True`
+to export up to 1,000 cases for a spreadsheet. The benefits vignette walks
+through coverage checks, follow-up questions, nested facts, batches and exports.
+[Benefits vignette](https://georgiacivicdata.org/py/articles/benefits.html)
 
 ## Documentation
 

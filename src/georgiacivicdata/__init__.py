@@ -23,7 +23,8 @@ Geography and school zones
     :func:`locate`.
 Georgia benefits
     :func:`benefits`, :func:`benefit_inputs`, :func:`benefit_coverage`,
-    :func:`estimate_benefit`, :func:`assess_benefit` and typed estimators.
+    :func:`estimate_benefit`, :func:`estimate_benefit_csv`, :func:`assess_benefit`
+    and typed estimators.
 Utilities
     :func:`meta`, :func:`citation`, :func:`cache_clear`, and the options
     :func:`set_option`, :func:`get_option` and :func:`option_context`.
@@ -48,7 +49,14 @@ from ._benefit_estimates import (
     estimate_tanf,
     estimate_wic,
 )
-from ._benefits import assess_benefit, benefit_coverage, benefit_inputs, benefits, estimate_benefit
+from ._benefits import (
+    assess_benefit,
+    benefit_coverage,
+    benefit_inputs,
+    benefits,
+    estimate_benefit,
+    estimate_benefit_csv,
+)
 from ._cache import cache_clear
 from ._catalog import datasets, search
 from ._describe import Description, columns, contract, describe
@@ -93,6 +101,7 @@ __all__ = [
     "dimension",
     "district_boundaries",
     "estimate_benefit",
+    "estimate_benefit_csv",
     "estimate_caps",
     "estimate_grg",
     "estimate_hcv",

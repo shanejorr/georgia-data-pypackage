@@ -41,7 +41,8 @@ and the mapping between each shortcut and its API benefit ID.
    A matching schedule alone cannot establish a person's eligibility.
 2. Inspect `gcd.benefit_inputs("snap")`. Paths such as `children[].age_band`
    describe nested records. Do not send literal dotted column names.
-   An empty schema can mean the agency schedule is unavailable.
+   Use coverage status to check schedule availability. Both LIHEAP
+   components publish schemas for plan guidance with no estimated award.
 3. Ask only the applicable questions using `gcd.assess_benefit()`.
    Distinguish omitted, `"unknown"`, `"declined"`, zero and `False`.
    Never invent an answer to complete the calculation. Report a declined
@@ -49,11 +50,15 @@ and the mapping between each shortcut and its API benefit ID.
 4. Resubmit confirmed facts and the returned `ruleset_id` for a follow-up.
    Keep the release pinned for an explanation. Recheck scope if the date
    or administering authority changes. Use `include_trace=True`
-   only when needed. Cite the applied `source_ids`, program, date and period.
+   only when needed. Record `schedule_sha256` and `engine_revision` to
+   identify the tables and running formula. Cite the applied `source_ids`,
+   relevant `policy_references`, program, date and period.
 5. Use `gcd.estimate_benefit("snap", data=cases)` for an ordered batch
    or `gcd.estimate_snap(data=cases)` for the typed shortcut. Pass only
    relevant columns. A unique text `case_id` lets you join results back.
    Keep identifier columns out of public outputs.
+   Use `gcd.estimate_benefit_csv()` with `spreadsheet_safe=True` for a
+   spreadsheet export of up to 1,000 cases.
 6. Read `status` before the amount. `estimated` can include zero.
    `ineligible` carries a reason and zero. `needs_input`, `invalid_input`
    and `unavailable_rules` leave the amount missing. An API error is a

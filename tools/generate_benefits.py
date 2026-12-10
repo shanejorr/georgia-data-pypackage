@@ -223,9 +223,11 @@ if TYPE_CHECKING:
                 code.extend(["@overload", signature + " ..."])
                 continue
             code.extend([signature, f'    """Estimate the {item["amount_period"]} {title}.', ""])
-            if not item["fact_schema"]:
+            if program.startswith("ga_liheap_"):
                 code += [
-                    "    No verified schedule yet. Expect unavailable_rules and a missing amount.",
+                    "    The accepted plan provides guidance. The API returns unavailable_rules",
+                    "    and a missing amount while the payment matrix is unavailable.",
+                    "    Use assess_benefit with include_trace=True for the guidance.",
                     "",
                 ]
             code += [

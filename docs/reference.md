@@ -80,6 +80,7 @@ See the [calculator guide](articles/benefits.ipynb) for partial cases, nested in
    benefit_coverage
    assess_benefit
    estimate_benefit
+   estimate_benefit_csv
    estimate_wic
    estimate_snap
    estimate_ssi

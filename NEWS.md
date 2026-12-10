@@ -7,6 +7,9 @@
   forms accept one case or a data frame, split requests at 1,000 rows
   and preserve order. Returned amounts distinguish unresolved cases from
   zero. See the Georgia benefits guide for worked examples.
+* Matched the staging calculator's SNAP, SSI, TANF, voucher, CAPS and LIHEAP
+  inputs. Results carry schedule and engine metadata where available.
+  `estimate_benefit_csv()` adds raw and spreadsheet-safe CSV exports.
 
 ## georgiacivicdata 0.1.0
 

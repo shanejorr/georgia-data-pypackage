@@ -21,7 +21,7 @@
       "unit_size": 1,
       "all_members_eligible": true,
       "categorical_basis": "none",
-      "elderly_or_disabled": false,
+      "elderly_or_disabled": true,
       "countable_resources": 0,
       "earned_income": 0,
       "other_unearned_income": 0,
@@ -31,8 +31,11 @@
       "child_support_paid": 0,
       "medical_expenses": 0,
       "shelter_cost": 0,
-      "utility_responsibility": false,
-      "homeless_deduction": false
+      "utility_responsibility": true,
+      "homeless_deduction": false,
+      "utility_basis_liheap_only": true,
+      "qualifying_liheap_payment": 21,
+      "documented_utility_allowance": 210
     }
   },
   {
@@ -51,7 +54,8 @@
       "current_earned": 0,
       "current_unearned": 0,
       "budget_earned": 0,
-      "budget_unearned": 0
+      "budget_unearned": 0,
+      "current_insurance_income": 0
     }
   },
   {
@@ -75,11 +79,11 @@
   {
     "benefit": "ga_tanf",
     "wrapper": "estimate_tanf",
-    "amount": 280,
+    "amount": 131,
     "facts": {
       "as_of": "2026-12-10",
       "state": "GA",
-      "stage": "ongoing",
+      "stage": "initial",
       "unit_size": 3,
       "countable_resources": 0,
       "monthly_earnings_by_worker": [],
@@ -87,7 +91,10 @@
       "responsibility_budget": false,
       "sanctions_or_time_limit": false,
       "dependent_care_expenses": false,
-      "child_only": true
+      "child_only": true,
+      "application_date": "2026-12-06",
+      "approval_date": "2026-12-17",
+      "approval_confirmed": true
     }
   },
   {
@@ -115,7 +122,7 @@
   {
     "benefit": "ga_caps",
     "wrapper": "estimate_caps",
-    "amount": 435,
+    "amount": 465,
     "facts": {
       "as_of": "2026-12-10",
       "state": "GA",
@@ -130,7 +137,12 @@
       "children": [
         {
           "age_band": "infant",
-          "published_weekly_rate": 300
+          "published_weekly_rate": 300,
+          "dfcs_custody": false,
+          "date_of_birth": "2025-12-09",
+          "qualifying_disability": true,
+          "negotiated_rate": true,
+          "authorized_weekly_rate": 290
         },
         {
           "age_band": "preschool",
@@ -145,7 +157,11 @@
     "amount": null,
     "facts": {
       "as_of": "2026-12-10",
-      "state": "GA"
+      "state": "GA",
+      "household_size": 2,
+      "annual_income": 29000,
+      "fuel_credit": 0,
+      "previous_component_payment": false
     }
   },
   {
@@ -154,7 +170,9 @@
     "amount": null,
     "facts": {
       "as_of": "2026-12-10",
-      "state": "GA"
+      "state": "GA",
+      "fuel_credit": 0,
+      "previous_component_payment": false
     }
   }
 ]

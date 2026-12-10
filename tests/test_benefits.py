@@ -67,7 +67,7 @@ def test_all_wrappers_send_exact_generic_body(api, case):
 
 def test_catalog_inputs_and_coverage(api):
     api.get(url("benefits")).mock(return_value=json_response(CATALOG))
-    assert gcd.benefits().has_input_schema.tolist() == [True] * 7 + [False] * 2
+    assert gcd.benefits().has_input_schema.tolist() == [True] * 9
     fields = gcd.benefit_inputs("ga_caps").set_index("field")
     assert fields.loc["children[].age_band", "required"]
     assert "school" in fields.loc["children[].age_band", "choices"]
@@ -77,12 +77,20 @@ def test_catalog_inputs_and_coverage(api):
     )
     housing = gcd.benefit_inputs("hcv_tenant_based").set_index("field")
     assert "heat_pump" in housing.loc["utility_services", "choices"]
-    assert gcd.benefit_inputs("ga_liheap_cooling").empty
+    assert "children[].authorized_weekly_rate" in fields.index
+    assert "previous_component_payment" in gcd.benefit_inputs("ga_liheap_cooling").field.tolist()
     with pytest.raises(gcd.GCDNotFoundError):
         gcd.benefit_inputs("missing")
     route = api.get(url("benefits", "hcv_tenant_based", "coverage")).mock(
         return_value=json_response(
-            {"status": "needs_input", "as_of": "2027-01-01", "valid_until": None}
+            {
+                "status": "needs_input",
+                "as_of": "2027-01-01",
+                "valid_until": None,
+                "engine_revision": "staging-commit",
+                "schedule_sha256": None,
+                "withdrawn": None,
+            }
         )
     )
     lookup = gcd.benefit_coverage(
@@ -91,6 +99,8 @@ def test_catalog_inputs_and_coverage(api):
     assert lookup.status[0] == "needs_input"
     assert lookup.as_of[0] == pd.Timestamp("2027-01-01")
     assert pd.isna(lookup.valid_until[0])
+    assert lookup.engine_revision[0] == "staging-commit"
+    assert str(lookup.withdrawn.dtype) == "boolean"
     assert dict(route.calls[0].request.url.params) == {
         "unit_zip": "30038",
         "as_of": "2027-01-01",
@@ -142,7 +152,13 @@ def test_chunking_row_errors_and_nested_columns(api):
             assert row["parents"] is None
             i = int(row["case_id"])
             assert len(row["children"]) == (2 if i == 1000 else 1)
-            fields = {"case_id": row["case_id"]}
+            fields = {
+                "case_id": row["case_id"],
+                "engine_revision": "staging-commit",
+                "schedule_sha256": "example-digest",
+                "withdrawn": False,
+                "policy_references": '["https://example.org/policy"]' if i == 0 else "[]",
+            }
             if i == 1000:
                 fields["children_2_age_band"] = "school"
             values.append(
@@ -167,8 +183,40 @@ def test_chunking_row_errors_and_nested_columns(api):
     assert out.columns[-1] == "estimated_benefit_usd"
     assert out.children_2_age_band[1000] == "school"
     assert out.source_ids[0] == ["source#child"]
+    assert out.policy_references[0] == ["https://example.org/policy"]
+    assert out.policy_references[1000] == []
+    assert not out.withdrawn[0]
     assert out.estimated_benefit_usd[0] == 0
     assert pd.isna(out.estimated_benefit_usd[9])
+
+
+def test_csv_export_negotiates_spreadsheet_safe_format(api):
+    csv = "case_id,estimated_benefit_usd\r\n'-demo,27\r\n"
+    route = api.post(url("benefits", "wic_produce", "estimate")).mock(
+        return_value=httpx.Response(
+            200,
+            text=csv,
+            headers={
+                "Content-Type": "text/csv; charset=utf-8",
+                "Content-Disposition": 'attachment; filename="benefits-spreadsheet.csv"',
+            },
+        )
+    )
+    facts = {"case_id": "-demo", "ruleset_id": "reviewed"}
+    assert gcd.estimate_benefit_csv("wic_produce", spreadsheet_safe=True, **facts) == csv
+    request = route.calls.last.request
+    assert request.headers["Accept"] == "text/csv"
+    assert dict(request.url.params) == {"spreadsheet_safe": "true"}
+    assert json.loads(request.content) == {"rows": [facts]}
+
+    route.mock(return_value=httpx.Response(200, text=csv, headers={"Content-Type": "text/csv"}))
+    assert gcd.estimate_benefit_csv("wic_produce", **facts) == csv
+    assert not route.calls.last.request.url.query
+    with pytest.raises(gcd.GCDError, match="Unexpected calculator response"):
+        gcd.estimate_benefit_csv("wic_produce", spreadsheet_safe=True, **facts)
+    with pytest.raises(ValueError, match="at most 1,000"):
+        gcd.estimate_benefit_csv("wic_produce", data=pd.DataFrame(index=range(1001)))
+    assert route.call_count == 3
 
 
 def test_polars_input_output(api):

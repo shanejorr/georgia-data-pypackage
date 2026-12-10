@@ -82,6 +82,10 @@ class Care(_CareRequired, total=False):
     age_at_determination: int | None
     age_exception: bool | None
     dfcs_custody: bool | None
+    date_of_birth: date | str | None
+    qualifying_disability: bool | None
+    negotiated_rate: bool | None
+    authorized_weekly_rate: float | Decimal | str | None
     citizenship_requirement_met: bool | None
     immunization_requirement_met: bool | None
 
@@ -259,6 +263,8 @@ def estimate_snap(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     stage: Literal["ongoing", "initial", "renewal"] | None = ...,
+    utility_basis_liheap_only: bool | None = ...,
+    qualifying_liheap_payment: float | Decimal | str | None = ...,
     excluded_members: Sequence[ExcludedMember] | None = ...,
     medical_claim: Literal["verified_recurring", "verified_actual", "other"] | None = ...,
     documented_utility_allowance: float | Decimal | str | None = ...,
@@ -290,6 +296,8 @@ def estimate_snap(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     stage: Literal["ongoing", "initial", "renewal"] | None = ...,
+    utility_basis_liheap_only: bool | None = ...,
+    qualifying_liheap_payment: float | Decimal | str | None = ...,
     excluded_members: Sequence[ExcludedMember] | None = ...,
     medical_claim: Literal["verified_recurring", "verified_actual", "other"] | None = ...,
     documented_utility_allowance: float | Decimal | str | None = ...,
@@ -321,6 +329,8 @@ def estimate_snap(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     stage: Literal["ongoing", "initial", "renewal"] | None = ...,
+    utility_basis_liheap_only: bool | None = ...,
+    qualifying_liheap_payment: float | Decimal | str | None = ...,
     excluded_members: Sequence[ExcludedMember] | None = ...,
     medical_claim: Literal["verified_recurring", "verified_actual", "other"] | None = ...,
     documented_utility_allowance: float | Decimal | str | None = ...,
@@ -351,6 +361,8 @@ def estimate_snap(
     case_id: str | None = None,
     ruleset_id: str | None = None,
     stage: Literal["ongoing", "initial", "renewal"] | None = None,
+    utility_basis_liheap_only: bool | None = None,
+    qualifying_liheap_payment: float | Decimal | str | None = None,
     excluded_members: Sequence[ExcludedMember] | None = None,
     medical_claim: Literal["verified_recurring", "verified_actual", "other"] | None = None,
     documented_utility_allowance: float | Decimal | str | None = None,
@@ -390,6 +402,11 @@ def estimate_snap(
     stage : str, optional
         Is this an ongoing, renewal, or initial benefit month? Choices include ongoing, initial,
         renewal.
+    utility_basis_liheap_only : bool, optional
+        Is the only basis for the heating/cooling allowance a LIHEAP payment in the application
+        month or preceding 12 months?
+    qualifying_liheap_payment : float or Decimal or str, optional
+        LIHEAP dollars received for the qualifying year within that window.
     excluded_members : Sequence[ExcludedMember], optional
         List the excluded members, reasons, and their separate countable income, resources and
         expenses. Record fields include basis, earned, unearned, resources, shelter, care,
@@ -459,7 +476,7 @@ def estimate_snap(
     ...     unit_size=1,
     ...     all_members_eligible=True,
     ...     categorical_basis='none',
-    ...     elderly_or_disabled=False,
+    ...     elderly_or_disabled=True,
     ...     countable_resources=0,
     ...     earned_income=0,
     ...     other_unearned_income=0,
@@ -469,8 +486,11 @@ def estimate_snap(
     ...     child_support_paid=0,
     ...     medical_expenses=0,
     ...     shelter_cost=0,
-    ...     utility_responsibility=False,
+    ...     utility_responsibility=True,
     ...     homeless_deduction=False,
+    ...     utility_basis_liheap_only=True,
+    ...     qualifying_liheap_payment=21,
+    ...     documented_utility_allowance=210,
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
     """
@@ -480,6 +500,8 @@ def estimate_snap(
         "case_id": case_id,
         "ruleset_id": ruleset_id,
         "stage": stage,
+        "utility_basis_liheap_only": utility_basis_liheap_only,
+        "qualifying_liheap_payment": qualifying_liheap_payment,
         "excluded_members": excluded_members,
         "medical_claim": medical_claim,
         "documented_utility_allowance": documented_utility_allowance,
@@ -530,6 +552,7 @@ def estimate_ssi(
     shelter_value: float | Decimal | str | None = ...,
     first_full_payment_month: bool | None = ...,
     second_payment_month: bool | None = ...,
+    current_insurance_income: float | Decimal | str | None = ...,
     insurance_increase: float | Decimal | str | None = ...,
     unit: Literal["individual", "eligible_couple"] | None = ...,
     aged_or_determined_disabled_or_blind: bool | None = ...,
@@ -568,6 +591,7 @@ def estimate_ssi(
     shelter_value: float | Decimal | str | None = ...,
     first_full_payment_month: bool | None = ...,
     second_payment_month: bool | None = ...,
+    current_insurance_income: float | Decimal | str | None = ...,
     insurance_increase: float | Decimal | str | None = ...,
     unit: Literal["individual", "eligible_couple"] | None = ...,
     aged_or_determined_disabled_or_blind: bool | None = ...,
@@ -606,6 +630,7 @@ def estimate_ssi(
     shelter_value: float | Decimal | str | None = ...,
     first_full_payment_month: bool | None = ...,
     second_payment_month: bool | None = ...,
+    current_insurance_income: float | Decimal | str | None = ...,
     insurance_increase: float | Decimal | str | None = ...,
     unit: Literal["individual", "eligible_couple"] | None = ...,
     aged_or_determined_disabled_or_blind: bool | None = ...,
@@ -643,6 +668,7 @@ def estimate_ssi(
     shelter_value: float | Decimal | str | None = None,
     first_full_payment_month: bool | None = None,
     second_payment_month: bool | None = None,
+    current_insurance_income: float | Decimal | str | None = None,
     insurance_increase: float | Decimal | str | None = None,
     unit: Literal["individual", "eligible_couple"] | None = None,
     aged_or_determined_disabled_or_blind: bool | None = None,
@@ -697,9 +723,13 @@ def estimate_ssi(
         proration?
     second_payment_month : bool, optional
         For a second payment month supply the preceding month's budget.
+    current_insurance_income : float or Decimal or str, optional
+        Social Security insurance income included in current_unearned, including any January
+        increase.
     insurance_increase : float or Decimal or str, optional
-        What was the Social Security insurance increase over the earlier budget month, already
-        included in current income?
+        How much of current unearned income is the January Social Security insurance increase
+        over the budget month? Enter 0 if none. Exclude unrelated changes and mark
+        special_income_rules true for an increase.
     unit : str, optional
         Is this an individual federal SSI payment or a couple with both spouses eligible?
         Choices include individual, eligible_couple.
@@ -750,6 +780,7 @@ def estimate_ssi(
     ...     current_unearned=0,
     ...     budget_earned=0,
     ...     budget_unearned=0,
+    ...     current_insurance_income=0,
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
     """
@@ -767,6 +798,7 @@ def estimate_ssi(
         "shelter_value": shelter_value,
         "first_full_payment_month": first_full_payment_month,
         "second_payment_month": second_payment_month,
+        "current_insurance_income": current_insurance_income,
         "insurance_increase": insurance_increase,
         "unit": unit,
         "aged_or_determined_disabled_or_blind": aged_or_determined_disabled_or_blind,
@@ -793,6 +825,11 @@ def estimate_hcv(
     documented_payment_standard: float | Decimal | str | None = ...,
     confirmed_ah_terms: bool | None = ...,
     prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_prior_standard: bool | None = ...,
+    hadc_prior_schedule: Literal["january_2026", "november_2026"] | None = ...,
+    confirmed_dca_continuity: bool | None = ...,
+    dca_increase_due: bool | None = ...,
+    dca_minimum_hardship: bool | None = ...,
     confirmed_hadc_continuity: bool | None = ...,
     hadc_increase_due: bool | None = ...,
     utility_building_type: Literal[
@@ -865,6 +902,11 @@ def estimate_hcv(
     documented_payment_standard: float | Decimal | str | None = ...,
     confirmed_ah_terms: bool | None = ...,
     prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_prior_standard: bool | None = ...,
+    hadc_prior_schedule: Literal["january_2026", "november_2026"] | None = ...,
+    confirmed_dca_continuity: bool | None = ...,
+    dca_increase_due: bool | None = ...,
+    dca_minimum_hardship: bool | None = ...,
     confirmed_hadc_continuity: bool | None = ...,
     hadc_increase_due: bool | None = ...,
     utility_building_type: Literal[
@@ -937,6 +979,11 @@ def estimate_hcv(
     documented_payment_standard: float | Decimal | str | None = ...,
     confirmed_ah_terms: bool | None = ...,
     prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_prior_standard: bool | None = ...,
+    hadc_prior_schedule: Literal["january_2026", "november_2026"] | None = ...,
+    confirmed_dca_continuity: bool | None = ...,
+    dca_increase_due: bool | None = ...,
+    dca_minimum_hardship: bool | None = ...,
     confirmed_hadc_continuity: bool | None = ...,
     hadc_increase_due: bool | None = ...,
     utility_building_type: Literal[
@@ -1008,6 +1055,11 @@ def estimate_hcv(
     documented_payment_standard: float | Decimal | str | None = None,
     confirmed_ah_terms: bool | None = None,
     prior_payment_standard: float | Decimal | str | None = None,
+    confirmed_prior_standard: bool | None = None,
+    hadc_prior_schedule: Literal["january_2026", "november_2026"] | None = None,
+    confirmed_dca_continuity: bool | None = None,
+    dca_increase_due: bool | None = None,
+    dca_minimum_hardship: bool | None = None,
     confirmed_hadc_continuity: bool | None = None,
     hadc_increase_due: bool | None = None,
     utility_building_type: Literal[
@@ -1090,10 +1142,25 @@ def estimate_hcv(
     confirmed_ah_terms : bool, optional
         Has Atlanta Housing approved this tenancy and confirmed its standard, tenant payment and
         the ordinary lesser-of-gross-rent-or-standard subsidy method after any Moving to Work
-        exceptions and initial share test?
+        exceptions and initial share test, including approval of any extra bedrooms or rent
+        exception?
     prior_payment_standard : float or Decimal or str, optional
-        HADC monthly standard in use immediately before the applicable table change, including
-        any earlier protection.
+        DCA or HADC monthly standard in use immediately before the applicable table change,
+        including any earlier protection.
+    confirmed_prior_standard : bool, optional
+        Has HADC documented this earlier amount for the same unit, voucher size and contract
+        immediately before the change, including any protection from an older schedule?
+    hadc_prior_schedule : str, optional
+        HADC-confirmed edition previously used for this unchanged contract. Omit if supplying
+        the prior dollar standard. Choices include january_2026, november_2026.
+    confirmed_dca_continuity : bool, optional
+        Has DCA confirmed this same contract and voucher size across the current schedule
+        change, without an older decrease coming due?
+    dca_increase_due : bool, optional
+        Has a gross-rent increase raising the family share, regular or interim reexamination or
+        first anniversary taken effect since the DCA increase?
+    dca_minimum_hardship : bool, optional
+        Does DCA apply a hardship adjustment to your minimum rent?
     confirmed_hadc_continuity : bool, optional
         Has HADC confirmed the same assistance contract and unchanged voucher size across this
         schedule change, with no intervening unresolved change?
@@ -1115,9 +1182,9 @@ def estimate_hcv(
         gas_fee.
     confirmed_utility_schedule : bool, optional
         Did the agency confirm this standard worksheet for this unit and date, all selected
-        services and fixed fees, and any rounding? For HADC this includes use of the printed
-        bedroom columns and the annual revision date. Excludes site-specific and accommodation
-        schedules.
+        services and fixed fees, and any rounding? For DCA and HADC confirm the effective annual
+        revision. Confirm HADC bedroom cells and any DCA central or portable air conditioner
+        claimed. Exclude site-specific and accommodation schedules.
     dca_utility_region : str, optional
         Region confirmed by DCA for this utility calculation. Choices include north, south.
     dca_utility_bedrooms : int, optional
@@ -1196,6 +1263,11 @@ def estimate_hcv(
         "documented_payment_standard": documented_payment_standard,
         "confirmed_ah_terms": confirmed_ah_terms,
         "prior_payment_standard": prior_payment_standard,
+        "confirmed_prior_standard": confirmed_prior_standard,
+        "hadc_prior_schedule": hadc_prior_schedule,
+        "confirmed_dca_continuity": confirmed_dca_continuity,
+        "dca_increase_due": dca_increase_due,
+        "dca_minimum_hardship": dca_minimum_hardship,
         "confirmed_hadc_continuity": confirmed_hadc_continuity,
         "hadc_increase_due": hadc_increase_due,
         "utility_building_type": utility_building_type,
@@ -1241,6 +1313,7 @@ def estimate_tanf(
     allocation: Allocation | None = ...,
     application_date: date | str | None = ...,
     approval_date: date | str | None = ...,
+    approval_confirmed: bool | None = ...,
     unit_size: int | None = ...,
     countable_resources: float | Decimal | str | None = ...,
     monthly_earnings_by_worker: Sequence[float | Decimal | str] | None = ...,
@@ -1270,6 +1343,7 @@ def estimate_tanf(
     allocation: Allocation | None = ...,
     application_date: date | str | None = ...,
     approval_date: date | str | None = ...,
+    approval_confirmed: bool | None = ...,
     unit_size: int | None = ...,
     countable_resources: float | Decimal | str | None = ...,
     monthly_earnings_by_worker: Sequence[float | Decimal | str] | None = ...,
@@ -1299,6 +1373,7 @@ def estimate_tanf(
     allocation: Allocation | None = ...,
     application_date: date | str | None = ...,
     approval_date: date | str | None = ...,
+    approval_confirmed: bool | None = ...,
     unit_size: int | None = ...,
     countable_resources: float | Decimal | str | None = ...,
     monthly_earnings_by_worker: Sequence[float | Decimal | str] | None = ...,
@@ -1327,6 +1402,7 @@ def estimate_tanf(
     allocation: Allocation | None = None,
     application_date: date | str | None = None,
     approval_date: date | str | None = None,
+    approval_confirmed: bool | None = None,
     unit_size: int | None = None,
     countable_resources: float | Decimal | str | None = None,
     monthly_earnings_by_worker: Sequence[float | Decimal | str] | None = None,
@@ -1380,6 +1456,8 @@ def estimate_tanf(
         On what date was the application filed?
     approval_date : date or str, optional
         On what date did DFCS approve this application?
+    approval_confirmed : bool, optional
+        Has DFCS actually approved this application on the reported date?
     unit_size : int, optional
         How many eligible members are in the DFCS assistance unit, including eligible unborn
         children?
@@ -1421,7 +1499,7 @@ def estimate_tanf(
     >>> result = estimate_tanf(  # doctest: +SKIP
     ...     as_of='2026-12-10',
     ...     state='GA',
-    ...     stage='ongoing',
+    ...     stage='initial',
     ...     unit_size=3,
     ...     countable_resources=0,
     ...     monthly_earnings_by_worker=[],
@@ -1430,6 +1508,9 @@ def estimate_tanf(
     ...     sanctions_or_time_limit=False,
     ...     dependent_care_expenses=False,
     ...     child_only=True,
+    ...     application_date='2026-12-06',
+    ...     approval_date='2026-12-17',
+    ...     approval_confirmed=True,
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
     """
@@ -1448,6 +1529,7 @@ def estimate_tanf(
         "allocation": allocation,
         "application_date": application_date,
         "approval_date": approval_date,
+        "approval_confirmed": approval_confirmed,
         "unit_size": unit_size,
         "countable_resources": countable_resources,
         "monthly_earnings_by_worker": monthly_earnings_by_worker,
@@ -1749,7 +1831,7 @@ def estimate_caps(
         activities or waivers, and any required priority or funding determination?
     ordinary_full_time : bool, optional
         Does every child have one approved full-time scholarship at the same provider, without
-        special rates or overlapping scholarships?
+        overlapping scholarships? Identify any special rate and its authorization on the child.
     fee_waived : bool, optional
         Has DECAL waived the family fee, for example for DFCS custody or a parent aged 17 or
         younger?
@@ -1762,7 +1844,8 @@ def estimate_caps(
         List each approved child's CAPS age band and the provider's published weekly charge.
         Record fields include age_band, published_weekly_rate, schedule, days,
         published_daily_rate, provider_county, provider_type, age_at_determination,
-        age_exception, dfcs_custody, citizenship_requirement_met, immunization_requirement_met.
+        age_exception, dfcs_custody, date_of_birth, qualifying_disability, negotiated_rate,
+        authorized_weekly_rate, citizenship_requirement_met, immunization_requirement_met.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
@@ -1789,7 +1872,13 @@ def estimate_caps(
     ...     fee_waived=False,
     ...     provider_county='Cobb',
     ...     provider_type='center',
-    ...     children=[{'age_band': 'infant', 'published_weekly_rate': 300},
+    ...     children=[{'age_band': 'infant',
+    ...                'published_weekly_rate': 300,
+    ...                'dfcs_custody': False,
+    ...                'date_of_birth': '2025-12-09',
+    ...                'qualifying_disability': True,
+    ...                'negotiated_rate': True,
+    ...                'authorized_weekly_rate': 290},
     ...               {'age_band': 'preschool', 'published_weekly_rate': 200}],
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
@@ -1824,6 +1913,10 @@ def estimate_liheap_heating(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -1834,6 +1927,10 @@ def estimate_liheap_heating(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1844,6 +1941,10 @@ def estimate_liheap_heating(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_liheap_heating(
@@ -1853,24 +1954,38 @@ def estimate_liheap_heating(
     state: str | None = None,
     case_id: str | None = None,
     ruleset_id: str | None = None,
+    household_size: int | None = None,
+    annual_income: float | Decimal | str | None = None,
+    fuel_credit: float | Decimal | str | None = None,
+    previous_component_payment: bool | None = None,
     backend: str | None = None,
 ) -> Frame:
     """Estimate the seasonal Georgia LIHEAP heating award.
 
-    No verified schedule yet. Expect unavailable_rules and a missing amount.
+    The accepted plan provides guidance. The API returns unavailable_rules
+    and a missing amount while the payment matrix is unavailable.
+    Use assess_benefit with include_trace=True for the guidance.
 
     Parameters
     ----------
     data : pandas or Polars DataFrame, optional
         One row per case. Shared facts cannot duplicate columns.
     as_of : date or str, optional
-        Georgia benefit date, either a date or YYYY-MM-DD, starting 2026-12-10.
+        Which date is the estimate for?
     state : str, optional
-        State code. Use GA for Georgia.
+        In which state do you live?
     case_id : str, optional
         Optional opaque string for matching results to cases. Avoid personal identifiers.
     ruleset_id : str, optional
         Optional release ID returned by coverage or an earlier assessment.
+    household_size : int, optional
+        How many people are in the household?
+    annual_income : float or Decimal or str, optional
+        Annual household income in dollars for comparison with the published heating limits.
+    fuel_credit : float or Decimal or str, optional
+        Credit on this particular fuel account, in dollars.
+    previous_component_payment : bool, optional
+        Already received a regular or crisis benefit for this same component this program year?
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
@@ -1889,10 +2004,23 @@ def estimate_liheap_heating(
     >>> result = estimate_liheap_heating(  # doctest: +SKIP
     ...     as_of='2026-12-10',
     ...     state='GA',
+    ...     household_size=2,
+    ...     annual_income=29000,
+    ...     fuel_credit=0,
+    ...     previous_component_payment=False,
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
     """
-    facts = {"as_of": as_of, "state": state, "case_id": case_id, "ruleset_id": ruleset_id}
+    facts = {
+        "as_of": as_of,
+        "state": state,
+        "case_id": case_id,
+        "ruleset_id": ruleset_id,
+        "household_size": household_size,
+        "annual_income": annual_income,
+        "fuel_credit": fuel_credit,
+        "previous_component_payment": previous_component_payment,
+    }
     return _estimate("ga_liheap_heating", data, backend, facts, typed=True)
 
 
@@ -1904,6 +2032,10 @@ def estimate_liheap_cooling(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -1914,6 +2046,10 @@ def estimate_liheap_cooling(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1924,6 +2060,10 @@ def estimate_liheap_cooling(
     state: str | None = ...,
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
+    household_size: int | None = ...,
+    annual_income: float | Decimal | str | None = ...,
+    fuel_credit: float | Decimal | str | None = ...,
+    previous_component_payment: bool | None = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_liheap_cooling(
@@ -1933,24 +2073,38 @@ def estimate_liheap_cooling(
     state: str | None = None,
     case_id: str | None = None,
     ruleset_id: str | None = None,
+    household_size: int | None = None,
+    annual_income: float | Decimal | str | None = None,
+    fuel_credit: float | Decimal | str | None = None,
+    previous_component_payment: bool | None = None,
     backend: str | None = None,
 ) -> Frame:
     """Estimate the seasonal Georgia LIHEAP cooling award.
 
-    No verified schedule yet. Expect unavailable_rules and a missing amount.
+    The accepted plan provides guidance. The API returns unavailable_rules
+    and a missing amount while the payment matrix is unavailable.
+    Use assess_benefit with include_trace=True for the guidance.
 
     Parameters
     ----------
     data : pandas or Polars DataFrame, optional
         One row per case. Shared facts cannot duplicate columns.
     as_of : date or str, optional
-        Georgia benefit date, either a date or YYYY-MM-DD, starting 2026-12-10.
+        Which date is the estimate for?
     state : str, optional
-        State code. Use GA for Georgia.
+        In which state do you live?
     case_id : str, optional
         Optional opaque string for matching results to cases. Avoid personal identifiers.
     ruleset_id : str, optional
         Optional release ID returned by coverage or an earlier assessment.
+    household_size : int, optional
+        How many people are in the household?
+    annual_income : float or Decimal or str, optional
+        Annual household income in dollars for comparison with the published heating limits.
+    fuel_credit : float or Decimal or str, optional
+        Credit on this particular fuel account, in dollars.
+    previous_component_payment : bool, optional
+        Already received a regular or crisis benefit for this same component this program year?
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
@@ -1969,8 +2123,19 @@ def estimate_liheap_cooling(
     >>> result = estimate_liheap_cooling(  # doctest: +SKIP
     ...     as_of='2026-12-10',
     ...     state='GA',
+    ...     fuel_credit=0,
+    ...     previous_component_payment=False,
     ... )
     >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
     """
-    facts = {"as_of": as_of, "state": state, "case_id": case_id, "ruleset_id": ruleset_id}
+    facts = {
+        "as_of": as_of,
+        "state": state,
+        "case_id": case_id,
+        "ruleset_id": ruleset_id,
+        "household_size": household_size,
+        "annual_income": annual_income,
+        "fuel_credit": fuel_credit,
+        "previous_component_payment": previous_component_payment,
+    }
     return _estimate("ga_liheap_cooling", data, backend, facts, typed=True)

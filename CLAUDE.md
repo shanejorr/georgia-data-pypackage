@@ -181,7 +181,8 @@ record private case data. Use synthetic fixtures only.
 
 The initial `src/georgiacivicdata/benefits.json` came from `GET /api/v1/benefits`
 on the georgia-data `benefits-calculator` branch at `6ddfa19a` on
-2026-12-10. CI checks the generated file offline. The weekly live job also
+2026-12-10. It was refreshed from `staging` at `b3b9567e`. CI checks the
+generated file offline. The weekly live job also
 compares program IDs and input schemas against the deployed API.
 
 1. Run `uv run python tools/generate_benefits.py --check` to verify the local files.

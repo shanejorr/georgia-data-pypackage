@@ -139,7 +139,7 @@
     "amount_period": "monthly",
     "unit": "SNAP assistance unit",
     "payee": "certified SNAP assistance unit",
-    "coverage": "All Georgia counties. Ordinary initial, ongoing or renewal budgets including verified recurring medical costs and certain excluded members. Supply actual TANF and SSI receipts and any DFCS-approved utility allowance. Small initial awards and other excluded members require review.",
+    "coverage": "All Georgia counties. Ordinary initial, ongoing or renewal budgets including verified recurring medical costs and certain excluded members. Supply actual TANF and SSI receipts and any DFCS-approved utility allowance. Multiple exclusions, conflicting initial issuance rules and over-net categorical units of three or more require review.",
     "fact_schema": {
       "$defs": {
         "ExcludedMember": {
@@ -318,6 +318,37 @@
           "default": null,
           "description": "Is this an ongoing, renewal, or initial benefit month?",
           "title": "Stage"
+        },
+        "utility_basis_liheap_only": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is the only basis for the heating/cooling allowance a LIHEAP payment in the application month or preceding 12 months?",
+          "title": "Utility Basis Liheap Only"
+        },
+        "qualifying_liheap_payment": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LIHEAP dollars received for the qualifying year within that window.",
+          "title": "Qualifying Liheap Payment"
         },
         "excluded_members": {
           "anyOf": [
@@ -899,6 +930,24 @@
           "title": "Second Payment Month",
           "type": "boolean"
         },
+        "current_insurance_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Social Security insurance income included in current_unearned, including any January increase.",
+          "title": "Current Insurance Income"
+        },
         "insurance_increase": {
           "anyOf": [
             {
@@ -914,7 +963,7 @@
             }
           ],
           "default": null,
-          "description": "What was the Social Security insurance increase over the earlier budget month, already included in current income?",
+          "description": "How much of current unearned income is the January Social Security insurance increase over the budget month? Enter 0 if none. Exclude unrelated changes and mark special_income_rules true for an increase.",
           "title": "Insurance Increase"
         },
         "unit": {
@@ -1073,7 +1122,7 @@
     "amount_period": "monthly",
     "unit": "tenant-based voucher household",
     "payee": "owner and, where applicable, household or utility supplier",
-    "coverage": "GA-DCA and GA-HADC ordinary vouchers require a covered unit and confirmed authority. From January 2027 DCA must confirm the December lookup. An unchanged HADC contract requires the prior standard. GA-AH requires Atlanta Housing approval, its documented standard and tenant payment, and confirmation of the subsidy formula. Use a documented utility allowance or agency-confirmed worksheet rows. No automatic Atlanta submarket or exception lookup.",
+    "coverage": "GA-DCA and GA-HADC ordinary vouchers require a covered unit and confirmed authority. DCA uses the September 2026 and January 2027 tables. Continuing leases require the applicable prior standard or a confirmed HADC edition. GA-AH requires Atlanta Housing approval, its documented standard and tenant payment, and confirmation of the subsidy formula. Use a documented utility allowance or agency-confirmed worksheet rows. No automatic Atlanta submarket or exception lookup.",
     "fact_schema": {
       "additionalProperties": false,
       "properties": {
@@ -1167,7 +1216,7 @@
             }
           ],
           "default": null,
-          "description": "Has Atlanta Housing approved this tenancy and confirmed its standard, tenant payment and the ordinary lesser-of-gross-rent-or-standard subsidy method after any Moving to Work exceptions and initial share test?",
+          "description": "Has Atlanta Housing approved this tenancy and confirmed its standard, tenant payment and the ordinary lesser-of-gross-rent-or-standard subsidy method after any Moving to Work exceptions and initial share test, including approval of any extra bedrooms or rent exception?",
           "title": "Confirmed Ah Terms"
         },
         "prior_payment_standard": {
@@ -1185,8 +1234,77 @@
             }
           ],
           "default": null,
-          "description": "HADC monthly standard in use immediately before the applicable table change, including any earlier protection.",
+          "description": "DCA or HADC monthly standard in use immediately before the applicable table change, including any earlier protection.",
           "title": "Prior Payment Standard"
+        },
+        "confirmed_prior_standard": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has HADC documented this earlier amount for the same unit, voucher size and contract immediately before the change, including any protection from an older schedule?",
+          "title": "Confirmed Prior Standard"
+        },
+        "hadc_prior_schedule": {
+          "anyOf": [
+            {
+              "enum": [
+                "january_2026",
+                "november_2026"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "HADC-confirmed edition previously used for this unchanged contract. Omit if supplying the prior dollar standard.",
+          "title": "Hadc Prior Schedule"
+        },
+        "confirmed_dca_continuity": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has DCA confirmed this same contract and voucher size across the current schedule change, without an older decrease coming due?",
+          "title": "Confirmed Dca Continuity"
+        },
+        "dca_increase_due": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has a gross-rent increase raising the family share, regular or interim reexamination or first anniversary taken effect since the DCA increase?",
+          "title": "Dca Increase Due"
+        },
+        "dca_minimum_hardship": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does DCA apply a hardship adjustment to your minimum rent?",
+          "title": "Dca Minimum Hardship"
         },
         "confirmed_hadc_continuity": {
           "anyOf": [
@@ -1286,7 +1404,7 @@
             }
           ],
           "default": null,
-          "description": "Did the agency confirm this standard worksheet for this unit and date, all selected services and fixed fees, and any rounding? For HADC this includes use of the printed bedroom columns and the annual revision date. Excludes site-specific and accommodation schedules.",
+          "description": "Did the agency confirm this standard worksheet for this unit and date, all selected services and fixed fees, and any rounding? For DCA and HADC confirm the effective annual revision. Confirm HADC bedroom cells and any DCA central or portable air conditioner claimed. Exclude site-specific and accommodation schedules.",
           "title": "Confirmed Utility Schedule"
         },
         "dca_utility_region": {
@@ -1940,6 +2058,19 @@
           "description": "On what date did DFCS approve this application?",
           "title": "Approval Date"
         },
+        "approval_confirmed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has DFCS actually approved this application on the reported date?",
+          "title": "Approval Confirmed"
+        },
         "unit_size": {
           "anyOf": [
             {
@@ -2320,7 +2451,7 @@
     "amount_period": "weekly",
     "unit": "approved child care",
     "payee": "approved child-care provider",
-    "coverage": "All 159 provider counties. Entry, renewal and continuing weekly scholarships with fee protection. Each child may use a different provider and one approved full-time, part-time or before/after school schedule. Funding, special rates and overlapping scholarships require DECAL review.",
+    "coverage": "All 159 provider counties. Entry, renewal and continuing weekly scholarships with fee protection. Each child may use a different provider and one approved full-time, part-time or before/after school schedule. Full-time custody, disability and negotiated rates require DECAL authorization. Overlapping scholarships require review.",
     "fact_schema": {
       "$defs": {
         "Care": {
@@ -2468,6 +2599,47 @@
               ],
               "default": null,
               "title": "Dfcs Custody"
+            },
+            "date_of_birth": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Date Of Birth"
+            },
+            "qualifying_disability": {
+              "default": false,
+              "title": "Qualifying Disability",
+              "type": "boolean"
+            },
+            "negotiated_rate": {
+              "default": false,
+              "title": "Negotiated Rate",
+              "type": "boolean"
+            },
+            "authorized_weekly_rate": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "DECAL-authorized weekly reimbursement ceiling for this child and service week, before any family fee.",
+              "title": "Authorized Weekly Rate"
             },
             "citizenship_requirement_met": {
               "anyOf": [
@@ -2748,7 +2920,7 @@
             }
           ],
           "default": null,
-          "description": "Does every child have one approved full-time scholarship at the same provider, without special rates or overlapping scholarships?",
+          "description": "Does every child have one approved full-time scholarship at the same provider, without overlapping scholarships? Identify any special rate and its authorization on the child.",
           "title": "Ordinary Full Time"
         },
         "fee_waived": {
@@ -2821,16 +2993,256 @@
     "benefit_id": "ga_liheap_heating",
     "amount_period": "seasonal",
     "unit": "heating household",
-    "payee": "fuel or utility vendor",
-    "coverage": "No verified final Georgia FFY 2027 heating award matrix. The DFCS draft proposes a $400 to $810 range. It does not establish a household award or how earlier payments affect that award.",
-    "fact_schema": null
+    "payee": "energy supplier or household without a supplier agreement",
+    "coverage": "Accepted Georgia FFY 2027 plan. Heating dates, priority, fuel credits and published income guidance only. The $400 to $810 range cannot determine an award without the payment matrix.",
+    "fact_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "household_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many people are in the household?",
+          "title": "Household Size"
+        },
+        "annual_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Annual household income in dollars for comparison with the published heating limits.",
+          "title": "Annual Income"
+        },
+        "fuel_credit": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Credit on this particular fuel account, in dollars.",
+          "title": "Fuel Credit"
+        },
+        "previous_component_payment": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Already received a regular or crisis benefit for this same component this program year?",
+          "title": "Previous Component Payment"
+        }
+      },
+      "title": "EnergyFacts",
+      "type": "object"
+    }
   },
   {
     "benefit_id": "ga_liheap_cooling",
     "amount_period": "seasonal",
     "unit": "cooling household",
-    "payee": "fuel or utility vendor",
-    "coverage": "No verified final Georgia FFY 2027 cooling award matrix. The DFCS draft proposes a $400 to $500 range. It does not establish a household award or the effect of a prior heating payment.",
-    "fact_schema": null
+    "payee": "energy supplier or household without a supplier agreement",
+    "coverage": "Accepted Georgia FFY 2027 plan. Cooling dates, priority and fuel credits only. The $400 to $500 range cannot determine an award without the payment matrix.",
+    "fact_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "household_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many people are in the household?",
+          "title": "Household Size"
+        },
+        "annual_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Annual household income in dollars for comparison with the published heating limits.",
+          "title": "Annual Income"
+        },
+        "fuel_credit": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Credit on this particular fuel account, in dollars.",
+          "title": "Fuel Credit"
+        },
+        "previous_component_payment": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Already received a regular or crisis benefit for this same component this program year?",
+          "title": "Previous Component Payment"
+        }
+      },
+      "title": "EnergyFacts",
+      "type": "object"
+    }
   }
 ]

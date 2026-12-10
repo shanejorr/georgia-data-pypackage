@@ -241,6 +241,7 @@ def perform(
     json_body: Any = None,
     files: Any = None,
     data: Mapping[str, str] | None = None,
+    accept: str | None = None,
     timeout: float = 60,
     cache: bool = False,
     service: str = "api",
@@ -255,7 +256,7 @@ def perform(
     revalidated with ``If-None-Match`` and reused on ``304``.
     """
     cached = _cache_read(url) if cache and method == "GET" else None
-    headers: dict[str, str] = {}
+    headers = {"Accept": accept} if accept is not None else {}
     if cached is not None:
         body, info = cached
         age = time.time() - float(info.get("stored_at", 0))
