@@ -30,6 +30,47 @@ with tables as plain text.
 - [`llms-full.txt`](https://georgiacivicdata.org/py/llms-full.txt) holds
   every page in one file.
 
+## Georgia benefit estimates
+
+The calculator requires the benefits API routes. Use the
+[worked guide](articles/benefits.ipynb) for synthetic examples
+and the mapping between each shortcut and its API benefit ID.
+
+1. Discover IDs using `gcd.benefits()`. Check `gcd.benefit_coverage("snap", "2027-01-01")`
+   with the requested Georgia date and applicable public geography.
+   A matching schedule alone cannot establish a person's eligibility.
+2. Inspect `gcd.benefit_inputs("snap")`. Paths such as `children[].age_band`
+   describe nested records. Do not send literal dotted column names.
+   An empty schema can mean the agency schedule is unavailable.
+3. Ask only the applicable questions using `gcd.assess_benefit()`.
+   Distinguish omitted, `"unknown"`, `"declined"`, zero and `False`.
+   Never invent an answer to complete the calculation. Report a declined
+   field as unresolved and stop asking for it.
+4. Resubmit confirmed facts and the returned `ruleset_id` for a follow-up.
+   Keep the release pinned for an explanation. Recheck scope if the date
+   or administering authority changes. Use `include_trace=True`
+   only when needed. Cite the applied `source_ids`, program, date and period.
+5. Use `gcd.estimate_benefit("snap", data=cases)` for an ordered batch
+   or `gcd.estimate_snap(data=cases)` for the typed shortcut. Pass only
+   relevant columns. A unique text `case_id` lets you join results back.
+   Keep identifier columns out of public outputs.
+6. Read `status` before the amount. `estimated` can include zero.
+   `ineligible` carries a reason and zero. `needs_input`, `invalid_input`
+   and `unavailable_rules` leave the amount missing. An API error is a
+   service or request problem. Never infer a denial from one.
+
+```python
+x = gcd.assess_benefit("wic_produce", state="GA", as_of="2027-01-01", issued_package="child")
+if x["status"] == "needs_input":
+    question = x["questions"][0]
+    print(question["question"])
+```
+
+Household facts are transmitted by POST. Keep them and any echoed inputs
+out of logs, caches, shared notebooks and prompts to other services.
+Quote only verified evidence. Describe the output as an estimate subject
+to agency decisions. The final award comes from the administering agency.
+
 ## Writing code with the package
 
 - Import it as `import georgiacivicdata as gcd`. There is no API key.

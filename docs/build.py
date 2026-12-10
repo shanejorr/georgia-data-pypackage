@@ -52,6 +52,7 @@ GUIDES = [
         "School zones and places",
         "maps, zone status and locating points and addresses",
     ),
+    ("articles/benefits", "Estimate Georgia benefits", "coverage, partial inputs and batches"),
     ("agents", "For LLM agents", "the Markdown pages and llms.txt"),
     ("reference", "Reference", "every function, grouped by task"),
     ("articles/index", "Articles", "the list of worked examples"),

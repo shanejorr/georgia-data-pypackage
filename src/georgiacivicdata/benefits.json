@@ -1,0 +1,2635 @@
+[
+  {
+    "benefit_id": "wic_produce",
+    "amount_period": "monthly",
+    "unit": "certified participant",
+    "payee": "certified participant",
+    "coverage": "All Georgia counties. Full monthly produce credit for an already issued covered food package. Includes full Package VII for multiples without a juice exchange. Partial issuances require further rules.",
+    "fact_schema": {
+      "$defs": {
+        "Package": {
+          "enum": [
+            "child",
+            "pregnant",
+            "postpartum",
+            "breastfeeding",
+            "infant_6_11",
+            "fully_breastfeeding_multiples"
+          ],
+          "title": "Package",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "const": "GA",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "issued_package": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Package"
+            },
+            {
+              "enum": [
+                "unknown",
+                "declined"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued Package"
+        },
+        "issuance_period": {
+          "anyOf": [
+            {
+              "enum": [
+                "full_month",
+                "partial_month",
+                "unknown",
+                "declined"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "full_month",
+          "title": "Issuance Period"
+        },
+        "substitution": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "full_juice",
+                "half_jarred",
+                "full_jarred",
+                "unknown",
+                "declined"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Substitution"
+        }
+      },
+      "title": "WicFacts",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "snap",
+    "amount_period": "monthly",
+    "unit": "SNAP assistance unit",
+    "payee": "certified SNAP assistance unit",
+    "coverage": "All Georgia counties. Ordinary initial, ongoing or renewal budgets including verified recurring medical costs and certain excluded members. Supply actual TANF and SSI receipts and any DFCS-approved utility allowance. Small initial awards and other excluded members require review.",
+    "fact_schema": {
+      "$defs": {
+        "ExcludedMember": {
+          "additionalProperties": false,
+          "description": "Amounts for this person only, excluded from the other unit inputs.",
+          "properties": {
+            "basis": {
+              "enum": [
+                "ipv",
+                "work_sanction",
+                "lawbreaker",
+                "enumeration"
+              ],
+              "title": "Basis",
+              "type": "string"
+            },
+            "earned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Earned"
+            },
+            "unearned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Unearned"
+            },
+            "resources": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Resources"
+            },
+            "shelter": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Shelter"
+            },
+            "care": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Care"
+            },
+            "support": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Support"
+            }
+          },
+          "required": [
+            "basis",
+            "earned",
+            "unearned",
+            "resources",
+            "shelter",
+            "care",
+            "support"
+          ],
+          "title": "ExcludedMember",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "ongoing",
+                "initial",
+                "renewal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an ongoing, renewal, or initial benefit month?",
+          "title": "Stage"
+        },
+        "excluded_members": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExcludedMember"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List the excluded members, reasons, and their separate countable income, resources and expenses.",
+          "title": "Excluded Members"
+        },
+        "medical_claim": {
+          "anyOf": [
+            {
+              "enum": [
+                "verified_recurring",
+                "verified_actual",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Are recurring medical costs verified for the standard deduction, or are all actual costs verified?",
+          "title": "Medical Claim"
+        },
+        "documented_utility_allowance": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What monthly utility allowance did DFCS verify for this benefit month?",
+          "title": "Documented Utility Allowance"
+        },
+        "application_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "On which date did the unit file the application for this month's benefits?",
+          "title": "Application Date"
+        },
+        "ordinary_initial_proration": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this a new application subject to ordinary proration, without restoration, reinstatement, or migrant/seasonal-worker exceptions?",
+          "title": "Ordinary Initial Proration"
+        },
+        "unit_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many included members buy and prepare food together in this SNAP unit?",
+          "title": "Unit Size"
+        },
+        "all_members_eligible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Are all members included, without excluded or disqualified people contributing income?",
+          "title": "All Members Eligible"
+        },
+        "categorical_basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "all_tanf_or_ssi",
+                "tcos",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which categorical basis applies to the certified unit?",
+          "title": "Categorical Basis"
+        },
+        "elderly_or_disabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does the unit contain a SNAP elderly or disabled member?",
+          "title": "Elderly Or Disabled"
+        },
+        "countable_resources": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the unit\u2019s nonexempt resources in dollars?",
+          "title": "Countable Resources"
+        },
+        "earned_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the unit\u2019s monthly countable gross earnings before the earned-income deduction?",
+          "title": "Earned Income"
+        },
+        "other_unearned_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is monthly countable unearned income excluding TANF and SSI?",
+          "title": "Other Unearned Income"
+        },
+        "tanf_received": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much TANF cash does the unit actually receive each month, including zero?",
+          "title": "Tanf Received"
+        },
+        "ssi_received": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much SSI does the unit actually receive each month, including zero?",
+          "title": "Ssi Received"
+        },
+        "dependent_care": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much allowable monthly dependent care does the unit pay?",
+          "title": "Dependent Care"
+        },
+        "child_support_paid": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much legally obligated child support does the unit actually pay outside the household each month?",
+          "title": "Child Support Paid"
+        },
+        "medical_expenses": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much unreimbursed monthly medical expense is attributable to elderly or disabled members?",
+          "title": "Medical Expenses"
+        },
+        "shelter_cost": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is the unit\u2019s monthly allowable shelter expense before utilities?",
+          "title": "Shelter Cost"
+        },
+        "utility_responsibility": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is the unit responsible for utilities or entitled to a utility allowance?",
+          "title": "Utility Responsibility"
+        },
+        "homeless_deduction": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is a homeless shelter deduction applicable?",
+          "title": "Homeless Deduction"
+        }
+      },
+      "title": "Snap",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "ssi_federal",
+    "amount_period": "monthly",
+    "unit": "SSI individual or eligible couple",
+    "payee": "eligible individual or both members of an eligible couple",
+    "coverage": "All Georgia counties. Federal payments including first full and second months, ordinary couples and individual estimates with one stable shelter, institutional or parent/spouse deeming rule. Combined exceptions and sponsor deeming require SSA review.",
+    "fact_schema": {
+      "$defs": {
+        "DeemingMonth": {
+          "additionalProperties": false,
+          "description": "Nonexcluded amounts before the general and earned-income exclusions.",
+          "properties": {
+            "earned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Earned"
+            },
+            "unearned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Unearned"
+            },
+            "ineligible_children_income": {
+              "items": {
+                "anyOf": [
+                  {
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  {
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Ineligible Children Income",
+              "type": "array"
+            }
+          },
+          "required": [
+            "earned",
+            "unearned",
+            "ineligible_children_income"
+          ],
+          "title": "DeemingMonth",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "ongoing",
+                "initial",
+                "renewal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an ongoing, renewal, or initial benefit month?",
+          "title": "Stage"
+        },
+        "arrangement": {
+          "anyOf": [
+            {
+              "enum": [
+                "ineligible_spouse",
+                "one_parent",
+                "two_parents",
+                "one_third",
+                "presumed_value",
+                "medical_facility",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which single special arrangement applies in both months? Select other for combined or changing arrangements.",
+          "title": "Arrangement"
+        },
+        "related_resources": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the other adult or adults' total nonexcluded resources, excluding protected retirement funds?",
+          "title": "Related Resources"
+        },
+        "current_deeming": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeemingMonth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the ineligible adults' payment-month earnings, other income and each allocation-eligible child's income?"
+        },
+        "budget_deeming": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeemingMonth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What were the corresponding amounts in the earlier income month?"
+        },
+        "ordinary_deeming": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is there one eligible recipient, without public maintenance, sponsor allocations, a home care exemption or special exclusions?",
+          "title": "Ordinary Deeming"
+        },
+        "shelter_value": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is the verified monthly value of shelter support after your contribution, unchanged in both months?",
+          "title": "Shelter Value"
+        },
+        "first_full_payment_month": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this the first full month eligible for payment after application, without reentry or proration?",
+          "title": "First Full Payment Month"
+        },
+        "second_payment_month": {
+          "default": false,
+          "title": "Second Payment Month",
+          "type": "boolean"
+        },
+        "insurance_increase": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What was the Social Security insurance increase over the earlier budget month, already included in current income?",
+          "title": "Insurance Increase"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "individual",
+                "eligible_couple"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an individual federal SSI payment or a couple with both spouses eligible?",
+          "title": "Unit"
+        },
+        "aged_or_determined_disabled_or_blind": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does each recipient meet the age requirement or have an SSA disability or blindness determination?",
+          "title": "Aged Or Determined Disabled Or Blind"
+        },
+        "countable_resources": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What were total nonexempt resources at the start of the payment month?",
+          "title": "Countable Resources"
+        },
+        "special_arrangements": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is there shelter support, institutional residence, spousal, parental or sponsor deeming, a state supplement, or an essential person?",
+          "title": "Special Arrangements"
+        },
+        "special_income_rules": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Are there special income exclusions, needs-based income, COLA pass-through or another nonstandard income adjustment?",
+          "title": "Special Income Rules"
+        },
+        "current_earned": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are gross ordinary earnings in the payment month?",
+          "title": "Current Earned"
+        },
+        "current_unearned": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is ordinary unearned cash income in the payment month before the general exclusion?",
+          "title": "Current Unearned"
+        },
+        "budget_earned": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What were gross ordinary earnings in the second calendar month before the payment month?",
+          "title": "Budget Earned"
+        },
+        "budget_unearned": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What was ordinary unearned cash income in that same earlier budget month?",
+          "title": "Budget Unearned"
+        }
+      },
+      "title": "Ssi",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "hcv_tenant_based",
+    "amount_period": "monthly",
+    "unit": "tenant-based voucher household",
+    "payee": "owner and, where applicable, household or utility supplier",
+    "coverage": "Georgia DCA ordinary voucher or HADC new admission or transfer move at a confirmed service address with a listed proposed unit ZIP and county. Supply a utility allowance and TTP or TTP inputs. From January 2027, DCA must confirm its December lookup. Other PHAs, unresolved portability and protected standards require a local schedule or determination.",
+    "fact_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "administering_pha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Administering Pha"
+        },
+        "confirmed_hadc_jurisdiction": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Hadc Jurisdiction"
+        },
+        "unit_zip": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Zip"
+        },
+        "unit_county": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit County"
+        },
+        "voucher_bedrooms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voucher Bedrooms"
+        },
+        "unit_bedrooms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Bedrooms"
+        },
+        "standard_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "ordinary_current",
+                "protected",
+                "exception"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Standard Type"
+        },
+        "lease_stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "initial",
+                "transfer_move",
+                "ongoing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lease Stage"
+        },
+        "contract_rent": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Rent"
+        },
+        "documented_utility_allowance": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Documented Utility Allowance"
+        },
+        "confirmed_dca_schedule": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Dca Schedule"
+        },
+        "monthly_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monthly Income"
+        },
+        "applicable_minimum_rent": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Applicable Minimum Rent"
+        },
+        "designated_welfare_rent": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Designated Welfare Rent"
+        },
+        "documented_ttp": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Documented Ttp"
+        },
+        "monthly_adjusted_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monthly Adjusted Income"
+        }
+      },
+      "title": "HousingFacts",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "ga_tanf",
+    "amount_period": "monthly",
+    "unit": "TANF assistance unit",
+    "payee": "approved TANF assistance unit",
+    "coverage": "All Georgia counties. Initial and continuing cash grants including child-only units, separate deeming or allocation, verified care, active sanctions and the 48-month limit with approved extensions. Combined budgets and pending sanctions require DFCS review.",
+    "fact_schema": {
+      "$defs": {
+        "Allocation": {
+          "additionalProperties": false,
+          "properties": {
+            "worker_number": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Worker Number"
+            },
+            "unearned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Unearned"
+            },
+            "eligible_dependents": {
+              "minimum": 1,
+              "title": "Eligible Dependents",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "unearned",
+            "eligible_dependents"
+          ],
+          "title": "Allocation",
+          "type": "object"
+        },
+        "DependentCare": {
+          "additionalProperties": false,
+          "properties": {
+            "worker_number": {
+              "minimum": 1,
+              "title": "Worker Number",
+              "type": "integer"
+            },
+            "under_two_for_budget_month": {
+              "title": "Under Two For Budget Month",
+              "type": "boolean"
+            },
+            "verified_monthly_expense": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Verified Monthly Expense"
+            }
+          },
+          "required": [
+            "worker_number",
+            "under_two_for_budget_month",
+            "verified_monthly_expense"
+          ],
+          "title": "DependentCare",
+          "type": "object"
+        },
+        "ResponsiblePerson": {
+          "additionalProperties": false,
+          "properties": {
+            "relationship": {
+              "enum": [
+                "stepparent",
+                "parent_of_minor_head",
+                "ineligible_parent",
+                "caretaker_spouse",
+                "ineligible_spouse"
+              ],
+              "title": "Relationship",
+              "type": "string"
+            },
+            "earned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Earned"
+            },
+            "unearned": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Unearned"
+            },
+            "eligible_tax_dependents": {
+              "minimum": 0,
+              "title": "Eligible Tax Dependents",
+              "type": "integer"
+            },
+            "outside_support": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Outside Support"
+            },
+            "other_verified_contributions": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Other Verified Contributions"
+            }
+          },
+          "required": [
+            "relationship",
+            "earned",
+            "unearned",
+            "eligible_tax_dependents",
+            "outside_support",
+            "other_verified_contributions"
+          ],
+          "title": "ResponsiblePerson",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "ongoing",
+                "initial",
+                "renewal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an ongoing, renewal, or initial benefit month?",
+          "title": "Stage"
+        },
+        "sanction": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "first_active",
+                "termination_active",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which sanction has taken effect after notice and conciliation for this month?",
+          "title": "Sanction"
+        },
+        "subject_to_limit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does the 48-month limit apply to a grantee receiving assistance for themselves?",
+          "title": "Subject To Limit"
+        },
+        "months_used": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many countable months had the parent with the longest history used before this month?",
+          "title": "Months Used"
+        },
+        "hardship_extension": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is an approved hardship extension in effect this month?",
+          "title": "Hardship Extension"
+        },
+        "responsibility_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "deeming",
+                "allocation",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does the responsibility budget involve only income deemed into the unit or allocated out of it?",
+          "title": "Responsibility Type"
+        },
+        "responsible_person": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResponsiblePerson"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Enter the outside person's income, dependents and separate verified payments."
+        },
+        "allocation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Allocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which member allocates income, how much of the unit's unearned income belongs to them, and to how many eligible dependents?"
+        },
+        "application_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "On what date was the application filed?",
+          "title": "Application Date"
+        },
+        "approval_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "On what date did DFCS approve this application?",
+          "title": "Approval Date"
+        },
+        "unit_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many eligible members are in the DFCS assistance unit, including eligible unborn children?",
+          "title": "Unit Size"
+        },
+        "countable_resources": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the unit\u2019s nonexempt resources in dollars?",
+          "title": "Countable Resources"
+        },
+        "monthly_earnings_by_worker": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  {
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What are the monthly countable gross earnings for each employed member, combining jobs for each person?",
+          "title": "Monthly Earnings By Worker"
+        },
+        "monthly_unearned_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How much countable monthly unearned income does the unit receive?",
+          "title": "Monthly Unearned Income"
+        },
+        "responsibility_budget": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Must income be deemed or allocated outside the unit?",
+          "title": "Responsibility Budget"
+        },
+        "sanctions_or_time_limit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is the case subject to sanctions, a time-limit review or an earnings-reporting penalty?",
+          "title": "Sanctions Or Time Limit"
+        },
+        "dependent_care_expenses": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Are there work-related expenses for the care of a dependent?",
+          "title": "Dependent Care Expenses"
+        },
+        "dependent_care": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DependentCare"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List each dependent once, the paying worker (numbered from one), whether the child was under two through the birthday month, and the verified monthly cost necessary for employment.",
+          "title": "Dependent Care"
+        },
+        "child_only": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an approved child-only assistance unit?",
+          "title": "Child Only"
+        }
+      },
+      "title": "Tanf",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "ga_grg_monthly",
+    "amount_period": "monthly",
+    "unit": "qualifying grandchildren",
+    "payee": "eligible grandparent caregiver",
+    "coverage": "All Georgia counties. Ongoing TANF months and the monthly GRG supplement for eligible grandchildren, conditional on DFCS approval.",
+    "fact_schema": {
+      "$defs": {
+        "Child": {
+          "additionalProperties": false,
+          "properties": {
+            "lives_with_grandparent": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lives With Grandparent"
+            },
+            "parent_in_home": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent In Home"
+            },
+            "tanf_receiving_or_approved_for_month": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tanf Receiving Or Approved For Month"
+            }
+          },
+          "title": "Child",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "budget_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Size"
+        },
+        "monthly_income_excluding_tanf": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monthly Income Excluding Tanf"
+        },
+        "grandparent_caretaker": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grandparent Caretaker"
+        },
+        "caregiver_age": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caregiver Age"
+        },
+        "dfcs_grg_disability": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dfcs Grg Disability"
+        },
+        "qualifying_spouse_in_au": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qualifying Spouse In Au"
+        },
+        "foster_care_or_per_diem": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Foster Care Or Per Diem"
+        },
+        "children": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Child"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Children"
+        },
+        "ongoing_month": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ongoing Month"
+        }
+      },
+      "title": "Facts",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "ga_caps",
+    "amount_period": "weekly",
+    "unit": "approved child care",
+    "payee": "approved child-care provider",
+    "coverage": "All 159 provider counties. Entry, renewal and continuing weekly scholarships with fee protection. Each child may use a different provider and one approved full-time, part-time or before/after school schedule. Funding, special rates and overlapping scholarships require DECAL review.",
+    "fact_schema": {
+      "$defs": {
+        "Care": {
+          "additionalProperties": false,
+          "properties": {
+            "age_band": {
+              "enum": [
+                "infant",
+                "toddler",
+                "preschool",
+                "school"
+              ],
+              "title": "Age Band",
+              "type": "string"
+            },
+            "published_weekly_rate": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Published Weekly Rate"
+            },
+            "schedule": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "full_time",
+                    "part_time",
+                    "before_after"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Schedule"
+            },
+            "days": {
+              "anyOf": [
+                {
+                  "enum": [
+                    1,
+                    2
+                  ],
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Days"
+            },
+            "published_daily_rate": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Published Daily Rate"
+            },
+            "provider_county": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Provider County"
+            },
+            "provider_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "center",
+                    "family",
+                    "informal"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Provider Type"
+            },
+            "age_at_determination": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Age At Determination"
+            },
+            "age_exception": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Age Exception"
+            },
+            "dfcs_custody": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Dfcs Custody"
+            },
+            "citizenship_requirement_met": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Citizenship Requirement Met"
+            },
+            "immunization_requirement_met": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Immunization Requirement Met"
+            }
+          },
+          "required": [
+            "age_band"
+          ],
+          "title": "Care",
+          "type": "object"
+        },
+        "Parent": {
+          "additionalProperties": false,
+          "properties": {
+            "georgia_resident": {
+              "title": "Georgia Resident",
+              "type": "boolean"
+            },
+            "identity_verified": {
+              "title": "Identity Verified",
+              "type": "boolean"
+            },
+            "age": {
+              "minimum": 0,
+              "title": "Age",
+              "type": "integer"
+            },
+            "weekly_approved_hours": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "type": "string"
+                }
+              ],
+              "title": "Weekly Approved Hours"
+            },
+            "approved_activity_exception": {
+              "title": "Approved Activity Exception",
+              "type": "boolean"
+            },
+            "qualifying_education_enrollment": {
+              "default": false,
+              "title": "Qualifying Education Enrollment",
+              "type": "boolean"
+            },
+            "hours_reduced_during_eligibility": {
+              "default": false,
+              "title": "Hours Reduced During Eligibility",
+              "type": "boolean"
+            },
+            "verified_disability_prevents_care": {
+              "default": false,
+              "title": "Verified Disability Prevents Care",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "georgia_resident",
+            "identity_verified",
+            "age",
+            "weekly_approved_hours",
+            "approved_activity_exception"
+          ],
+          "title": "Parent",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which date is the estimate for?",
+          "title": "As Of"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which state do you live?",
+          "title": "State"
+        },
+        "ruleset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Id"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "ongoing",
+                "initial",
+                "renewal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is this an initial award, redetermination, or an existing scholarship?",
+          "title": "Stage"
+        },
+        "parents": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Parent"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For each parent, give Georgia residence, verified identity, age, approved weekly hours and any approved activity exception.",
+          "title": "Parents"
+        },
+        "priority_and_funding": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has the applicable priority and funding condition been met?",
+          "title": "Priority And Funding"
+        },
+        "previous_weekly_fee": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What weekly fee applied immediately before this change during the same eligibility period?",
+          "title": "Previous Weekly Fee"
+        },
+        "one_schedule_per_child": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is there exactly one ordinary approved schedule per child this week without special rate add-ons?",
+          "title": "One Schedule Per Child"
+        },
+        "family_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many members are in the CAPS family unit?",
+          "title": "Family Size"
+        },
+        "annual_applicable_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is the family's annual gross applicable income in dollars?",
+          "title": "Annual Applicable Income"
+        },
+        "eligibility_confirmed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has DECAL approved nonfinancial eligibility, including each child's age, applicable activities or waivers, and any required priority or funding determination?",
+          "title": "Eligibility Confirmed"
+        },
+        "ordinary_full_time": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Does every child have one approved full-time scholarship at the same provider, without special rates or overlapping scholarships?",
+          "title": "Ordinary Full Time"
+        },
+        "fee_waived": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has DECAL waived the family fee, for example for DFCS custody or a parent aged 17 or younger?",
+          "title": "Fee Waived"
+        },
+        "provider_county": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In which Georgia county is the provider located?",
+          "title": "Provider County"
+        },
+        "provider_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "center",
+                "family",
+                "informal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which category describes the approved provider?",
+          "title": "Provider Type"
+        },
+        "children": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Care"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List each approved child's CAPS age band and the provider's published weekly charge.",
+          "title": "Children"
+        }
+      },
+      "title": "Caps",
+      "type": "object"
+    }
+  },
+  {
+    "benefit_id": "ga_liheap_heating",
+    "amount_period": "seasonal",
+    "unit": "heating household",
+    "payee": "fuel or utility vendor",
+    "coverage": "No verified final Georgia FFY 2027 heating award matrix. The DFCS detailed model plan located for October 2026 through September 2027 is marked draft.",
+    "fact_schema": null
+  },
+  {
+    "benefit_id": "ga_liheap_cooling",
+    "amount_period": "seasonal",
+    "unit": "cooling household",
+    "payee": "fuel or utility vendor",
+    "coverage": "No verified final Georgia FFY 2027 cooling award matrix. The DFCS detailed model plan located for October 2026 through September 2027 is marked draft.",
+    "fact_schema": null
+  }
+]

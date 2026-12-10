@@ -66,6 +66,31 @@ Every function, grouped as in the R package. Import the package as
    locate
 ```
 
+## Georgia benefits
+
+See the [calculator guide](articles/benefits.ipynb) for partial cases, nested inputs and batches.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   benefits
+   benefit_inputs
+   benefit_coverage
+   assess_benefit
+   estimate_benefit
+   estimate_wic
+   estimate_snap
+   estimate_ssi
+   estimate_tanf
+   estimate_hcv
+   estimate_grg
+   estimate_caps
+   estimate_liheap_heating
+   estimate_liheap_cooling
+```
+
 ## Utilities
 
 ```{eval-rst}

@@ -21,6 +21,9 @@ Geography and school zones
     :func:`school_zones`, :func:`district_boundaries`,
     :func:`school_zone_status`, :func:`school_zone_coverage` and
     :func:`locate`.
+Georgia benefits
+    :func:`benefits`, :func:`benefit_inputs`, :func:`benefit_coverage`,
+    :func:`estimate_benefit`, :func:`assess_benefit` and typed estimators.
 Utilities
     :func:`meta`, :func:`citation`, :func:`cache_clear`, and the options
     :func:`set_option`, :func:`get_option` and :func:`option_context`.
@@ -34,6 +37,18 @@ Utilities
 citation. The package code is MIT-licensed.
 """
 
+from ._benefit_estimates import (
+    estimate_caps,
+    estimate_grg,
+    estimate_hcv,
+    estimate_liheap_cooling,
+    estimate_liheap_heating,
+    estimate_snap,
+    estimate_ssi,
+    estimate_tanf,
+    estimate_wic,
+)
+from ._benefits import assess_benefit, benefit_coverage, benefit_inputs, benefits, estimate_benefit
 from ._cache import cache_clear
 from ._catalog import datasets, search
 from ._describe import Description, columns, contract, describe
@@ -65,6 +80,10 @@ __all__ = [
     "GCDPlaceNotFoundError",
     "GCDUnavailableError",
     "__version__",
+    "assess_benefit",
+    "benefit_coverage",
+    "benefit_inputs",
+    "benefits",
     "cache_clear",
     "citation",
     "columns",
@@ -73,6 +92,16 @@ __all__ = [
     "describe",
     "dimension",
     "district_boundaries",
+    "estimate_benefit",
+    "estimate_caps",
+    "estimate_grg",
+    "estimate_hcv",
+    "estimate_liheap_cooling",
+    "estimate_liheap_heating",
+    "estimate_snap",
+    "estimate_ssi",
+    "estimate_tanf",
+    "estimate_wic",
     "get_option",
     "locate",
     "meta",

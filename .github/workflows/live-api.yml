@@ -25,5 +25,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: uv sync --all-extras --locked --no-default-groups --group test
+      - name: Check live calculator input schemas
+        run: uv run python tools/generate_benefits.py --check --catalog https://georgiacivicdata.org/api/v1/benefits
       - name: Run the live tests
         run: uv run pytest tests/test_live.py -v

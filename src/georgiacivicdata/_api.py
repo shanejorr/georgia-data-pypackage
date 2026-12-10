@@ -280,7 +280,7 @@ def perform(
                 headers=headers,
                 timeout=timeout,
             )
-            resp = client.send(request, stream=True)
+            resp = client.send(request, stream=True, follow_redirects=service != "benefits")
             try:
                 if stream_to is not None and resp.status_code < 300:
                     with stream_to.open("wb") as fh:

@@ -1,0 +1,160 @@
+[
+  {
+    "benefit": "wic_produce",
+    "wrapper": "estimate_wic",
+    "amount": 27,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "issued_package": "child",
+      "substitution": "none"
+    }
+  },
+  {
+    "benefit": "snap",
+    "wrapper": "estimate_snap",
+    "amount": 306,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "stage": "ongoing",
+      "unit_size": 1,
+      "all_members_eligible": true,
+      "categorical_basis": "none",
+      "elderly_or_disabled": false,
+      "countable_resources": 0,
+      "earned_income": 0,
+      "other_unearned_income": 0,
+      "tanf_received": 0,
+      "ssi_received": 0,
+      "dependent_care": 0,
+      "child_support_paid": 0,
+      "medical_expenses": 0,
+      "shelter_cost": 0,
+      "utility_responsibility": false,
+      "homeless_deduction": false
+    }
+  },
+  {
+    "benefit": "ssi_federal",
+    "wrapper": "estimate_ssi",
+    "amount": 994,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "stage": "ongoing",
+      "unit": "individual",
+      "aged_or_determined_disabled_or_blind": true,
+      "countable_resources": 1000,
+      "special_arrangements": false,
+      "special_income_rules": false,
+      "current_earned": 0,
+      "current_unearned": 0,
+      "budget_earned": 0,
+      "budget_unearned": 0
+    }
+  },
+  {
+    "benefit": "hcv_tenant_based",
+    "wrapper": "estimate_hcv",
+    "amount": 1527,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "administering_pha": "GA-DCA",
+      "unit_zip": "30044",
+      "voucher_bedrooms": 2,
+      "unit_bedrooms": 2,
+      "contract_rent": 1700,
+      "documented_utility_allowance": 187,
+      "documented_ttp": 360,
+      "standard_type": "ordinary_current",
+      "lease_stage": "initial"
+    }
+  },
+  {
+    "benefit": "ga_tanf",
+    "wrapper": "estimate_tanf",
+    "amount": 280,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "stage": "ongoing",
+      "unit_size": 3,
+      "countable_resources": 0,
+      "monthly_earnings_by_worker": [],
+      "monthly_unearned_income": 0,
+      "responsibility_budget": false,
+      "sanctions_or_time_limit": false,
+      "dependent_care_expenses": false,
+      "child_only": true
+    }
+  },
+  {
+    "benefit": "ga_grg_monthly",
+    "wrapper": "estimate_grg",
+    "amount": 100,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "grandparent_caretaker": true,
+      "ongoing_month": true,
+      "caregiver_age": 60,
+      "foster_care_or_per_diem": false,
+      "children": [
+        {
+          "lives_with_grandparent": true,
+          "parent_in_home": false,
+          "tanf_receiving_or_approved_for_month": true
+        }
+      ],
+      "budget_size": 2,
+      "monthly_income_excluding_tanf": 1000
+    }
+  },
+  {
+    "benefit": "ga_caps",
+    "wrapper": "estimate_caps",
+    "amount": 435,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA",
+      "stage": "initial",
+      "eligibility_confirmed": true,
+      "ordinary_full_time": true,
+      "family_size": 3,
+      "annual_applicable_income": 26000,
+      "fee_waived": false,
+      "provider_county": "Cobb",
+      "provider_type": "center",
+      "children": [
+        {
+          "age_band": "infant",
+          "published_weekly_rate": 300
+        },
+        {
+          "age_band": "preschool",
+          "published_weekly_rate": 200
+        }
+      ]
+    }
+  },
+  {
+    "benefit": "ga_liheap_heating",
+    "wrapper": "estimate_liheap_heating",
+    "amount": null,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA"
+    }
+  },
+  {
+    "benefit": "ga_liheap_cooling",
+    "wrapper": "estimate_liheap_cooling",
+    "amount": null,
+    "facts": {
+      "as_of": "2026-12-10",
+      "state": "GA"
+    }
+  }
+]

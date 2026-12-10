@@ -123,6 +123,27 @@ gcd.locate(address="206 Washington St SW, Atlanta, GA 30334")
 Addresses are geocoded on your computer with the U.S. Census geocoder, so
 only the point reaches the Georgia Civic Data API.
 
+## Estimate Georgia benefits
+
+The calculator requires a deployment with the benefits routes. This
+synthetic WIC example returns a $27 monthly produce credit.
+
+```python
+import georgiacivicdata as gcd
+
+result = gcd.estimate_wic(
+    as_of="2027-01-01", state="GA", issued_package="child", substitution="none"
+)
+result[["status", "estimated_benefit_usd"]].head()
+```
+
+Find programs with `gcd.benefits()` and fields with
+`gcd.benefit_inputs("snap")`. Pass a pandas or Polars table to
+`gcd.estimate_snap(data=cases)` or `gcd.estimate_benefit("snap", data=cases)`.
+Start partial cases with `gcd.assess_benefit()`. A missing amount is
+unresolved. See the [benefits guide](https://georgiacivicdata.org/py/articles/benefits.html)
+for coverage, questions, batches and privacy.
+
 ## Documentation
 
 - Package website: <https://georgiacivicdata.org/py/>

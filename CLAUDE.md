@@ -172,6 +172,30 @@ file.
   messages or errors. Addresses never reach the Georgia Civic Data API: they
   are geocoded with the Census batch geocoder and sent as points.
 
+## Maintaining the benefits calculator
+
+`_benefits.py` handles discovery, assessments and batches.
+`_benefit_estimates.py` contains the generated program shortcuts.
+Keep calculations and eligibility rules in the API. Never log, cache or
+record private case data. Use synthetic fixtures only.
+
+The initial `src/georgiacivicdata/benefits.json` came from `GET /api/v1/benefits`
+on the georgia-data `benefits-calculator` branch at `6ddfa19a` on
+2026-12-10. CI checks the generated file offline. The weekly live job also
+compares program IDs and input schemas against the deployed API.
+
+1. Run `uv run python tools/generate_benefits.py --check` to verify the local files.
+   Append `--catalog URL` or `--catalog PATH` to compare a candidate catalog.
+2. Review any changes, then replace the snapshot with the reviewed JSON
+   array. Update the generator's program mapping, public exports, reference
+   index, guide and synthetic cases for added or removed programs.
+3. Run `uv run python tools/generate_benefits.py`.
+   Review the generated signatures and run the offline suite.
+4. With a local API on port 18869, run
+   `uv run --extra polars python tools/check_benefits.py 18869`.
+   This exercises all programs, follow-up questions and a 1,001-row batch.
+   Keep the production origin fixed in the published package.
+
 ## Testing rules
 
 - pytest; tests pass **offline**. The autouse `api` fixture wraps every test

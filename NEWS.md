@@ -1,5 +1,13 @@
 # Changelog
 
+## In development
+
+* Added nine Georgia benefit estimators, a generic estimator, a private
+  single-case assessment and three discovery functions. Both estimator
+  forms accept one case or a data frame, split requests at 1,000 rows
+  and preserve order. Returned amounts distinguish unresolved cases from
+  zero. See the Georgia benefits guide for worked examples.
+
 ## georgiacivicdata 0.1.0
 
 First version: the Python counterpart of the R package georgiacivicdata.

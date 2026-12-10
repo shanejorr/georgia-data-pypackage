@@ -18,6 +18,20 @@ SOURCE_DIR = Path(__file__).resolve().parents[1]
 
 # Every export of the R package and its Python name.
 R_EXPORTS = {
+    "gcd_benefits": "benefits",
+    "gcd_benefit_inputs": "benefit_inputs",
+    "gcd_benefit_coverage": "benefit_coverage",
+    "gcd_assess_benefit": "assess_benefit",
+    "gcd_estimate_benefit": "estimate_benefit",
+    "gcd_estimate_wic": "estimate_wic",
+    "gcd_estimate_snap": "estimate_snap",
+    "gcd_estimate_ssi": "estimate_ssi",
+    "gcd_estimate_tanf": "estimate_tanf",
+    "gcd_estimate_hcv": "estimate_hcv",
+    "gcd_estimate_grg": "estimate_grg",
+    "gcd_estimate_caps": "estimate_caps",
+    "gcd_estimate_liheap_heating": "estimate_liheap_heating",
+    "gcd_estimate_liheap_cooling": "estimate_liheap_cooling",
     "gcd_cache_clear": "cache_clear",
     "gcd_citation": "citation",
     "gcd_columns": "columns",

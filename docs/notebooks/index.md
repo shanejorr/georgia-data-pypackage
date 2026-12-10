@@ -313,6 +313,7 @@ The package code is MIT-licensed.
 
 ## Learn more
 
+- [Estimate Georgia benefits](articles/benefits.ipynb) covers partial cases, batches and privacy.
 - [Get started](articles/get-started.ipynb): the catalog, names and filters,
   and the rules of the data that are easy to get wrong.
 - [Analyzing Georgia data](articles/analysis.ipynb): joining two datasets

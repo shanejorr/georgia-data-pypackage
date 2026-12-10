@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import time
 
 import httpx
@@ -13,9 +12,9 @@ from helpers import error_response, json_response, url
 
 
 def test_user_agent_names_the_package_and_repository():
-    assert re.fullmatch(
-        r"georgiacivicdata-py/[0-9.]+ \(\+https://github\.com/shanejorr/georgia-data-pypackage\)",
-        _api.user_agent(),
+    assert _api.user_agent() == (
+        f"georgiacivicdata-py/{gcd.__version__} "
+        "(+https://github.com/shanejorr/georgia-data-pypackage)"
     )
 
 

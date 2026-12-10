@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "georgiacivicdata"
-version = "0.1.0"
-description = "Access public data from Georgia Civic Data: education, Census, immigration and health data about Georgia as pandas or Polars data frames."
+version = "0.2.0.dev0"
+description = "Access public data from Georgia Civic Data: education, Census, immigration and health data about Georgia as pandas or Polars data frames, plus Georgia benefit estimates."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
