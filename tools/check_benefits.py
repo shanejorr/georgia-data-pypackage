@@ -1,7 +1,9 @@
-"""Exercise the package with synthetic cases on a local calculator API."""
+"""Exercise the package with synthetic cases on localhost or staging."""
 
 import argparse
 import json
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -33,6 +35,11 @@ def check():
             assert row.estimated_benefit_usd == single["estimated_benefit_usd"] == case["amount"]
             assert row.source_ids == single["source_ids"]
         print(program, row.status)
+    ssi = next(case["facts"] for case in cases if case["benefit"] == "ssi_federal").copy()
+    dates = pd.DataFrame({"as_of": [ssi.pop("as_of"), "2027-01-01"]})
+    for backend in ("pandas", "polars"):
+        rollover = gcd.estimate_ssi(data=dates, backend=backend, **ssi)
+        assert list(rollover["estimated_benefit_usd"]) == [994, 1029]
     assert "children[].age_band" in gcd.benefit_inputs("ga_caps").field.tolist()
     assert gcd.benefit_coverage("snap", "2027-01-01").status.iloc[0] == "available"
     partial = gcd.assess_benefit(
@@ -66,9 +73,25 @@ def check():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("port", type=int)
-    port = parser.parse_args().port
-    origin = f"http://127.0.0.1:{port}/api/v1"
+    parser.add_argument("port", type=int, nargs="?", help="Local API port")
+    parser.add_argument("--staging", action="store_true", help="Run against Railway staging")
+    args = parser.parse_args()
+    if args.staging and args.port is None:
+        origin = "https://georgia-civic-data-staging.up.railway.app/api/v1"
+    elif not args.staging and args.port and 1 <= args.port <= 65535:
+        origin = f"http://127.0.0.1:{args.port}/api/v1"
+    else:
+        parser.error("Supply either a local port or --staging.")
+    subprocess.run(
+        [
+            sys.executable,
+            "tools/generate_benefits.py",
+            "--check",
+            "--catalog",
+            origin + "/benefits",
+        ],
+        check=True,
+    )
     # Temporarily substitute the origin for every module importing build_url.
     with patch.object(_api.build_url, "__defaults__", (None, origin)):
         check()

@@ -193,8 +193,12 @@ compares program IDs and input schemas against the deployed API.
    Review the generated signatures and run the offline suite.
 4. With a local API on port 18869, run
    `uv run --extra polars python tools/check_benefits.py 18869`.
-   This exercises all programs, follow-up questions and a 1,001-row batch.
-   Keep the production origin fixed in the published package.
+   To test a deployed staging build, run
+   `uv run --extra polars python tools/check_benefits.py --staging`.
+   Both modes compare the catalog first, then exercise all programs,
+   the January SSI change, follow-ups and a 1,001-row batch with synthetic
+   cases. They reject arbitrary hosts. The published client stays on
+   production. Only use staging after the calculator and its data are live.
 
 ## Testing rules
 
