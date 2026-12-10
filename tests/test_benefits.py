@@ -75,6 +75,8 @@ def test_catalog_inputs_and_coverage(api):
         "child"
         in gcd.benefit_inputs("wic_produce").set_index("field").loc["issued_package", "choices"]
     )
+    housing = gcd.benefit_inputs("hcv_tenant_based").set_index("field")
+    assert "heat_pump" in housing.loc["utility_services", "choices"]
     assert gcd.benefit_inputs("ga_liheap_cooling").empty
     with pytest.raises(gcd.GCDNotFoundError):
         gcd.benefit_inputs("missing")

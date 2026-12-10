@@ -790,6 +790,52 @@ def estimate_hcv(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     administering_pha: str | None = ...,
+    documented_payment_standard: float | Decimal | str | None = ...,
+    confirmed_ah_terms: bool | None = ...,
+    prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_hadc_continuity: bool | None = ...,
+    hadc_increase_due: bool | None = ...,
+    utility_building_type: Literal[
+        "single_family",
+        "multifamily",
+        "energy_efficient",
+        "high_rise",
+        "low_rise",
+        "manufactured",
+        "duplex",
+        "townhouse",
+    ]
+    | None = ...,
+    utility_services: Sequence[
+        Literal[
+            "heat_gas",
+            "heat_electric",
+            "heat_pump",
+            "heat_bottle",
+            "heat_oil_or_bottle",
+            "cook_gas",
+            "cook_electric",
+            "cook_bottle",
+            "other_electric",
+            "air_conditioning",
+            "water_heat_gas",
+            "water_heat_electric",
+            "water_heat_bottle",
+            "water_heat_oil_or_bottle",
+            "water",
+            "sewer",
+            "trash",
+            "range",
+            "refrigerator",
+            "electric_fee",
+            "gas_fee",
+        ]
+    ]
+    | None = ...,
+    confirmed_utility_schedule: bool | None = ...,
+    dca_utility_region: Literal["north", "south"] | None = ...,
+    dca_utility_bedrooms: int | None = ...,
+    dca_utility_rounding: Literal["each_dollar", "total_dollar", "total_cent"] | None = ...,
     confirmed_hadc_jurisdiction: bool | None = ...,
     unit_zip: str | None = ...,
     unit_county: str | None = ...,
@@ -816,6 +862,52 @@ def estimate_hcv(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     administering_pha: str | None = ...,
+    documented_payment_standard: float | Decimal | str | None = ...,
+    confirmed_ah_terms: bool | None = ...,
+    prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_hadc_continuity: bool | None = ...,
+    hadc_increase_due: bool | None = ...,
+    utility_building_type: Literal[
+        "single_family",
+        "multifamily",
+        "energy_efficient",
+        "high_rise",
+        "low_rise",
+        "manufactured",
+        "duplex",
+        "townhouse",
+    ]
+    | None = ...,
+    utility_services: Sequence[
+        Literal[
+            "heat_gas",
+            "heat_electric",
+            "heat_pump",
+            "heat_bottle",
+            "heat_oil_or_bottle",
+            "cook_gas",
+            "cook_electric",
+            "cook_bottle",
+            "other_electric",
+            "air_conditioning",
+            "water_heat_gas",
+            "water_heat_electric",
+            "water_heat_bottle",
+            "water_heat_oil_or_bottle",
+            "water",
+            "sewer",
+            "trash",
+            "range",
+            "refrigerator",
+            "electric_fee",
+            "gas_fee",
+        ]
+    ]
+    | None = ...,
+    confirmed_utility_schedule: bool | None = ...,
+    dca_utility_region: Literal["north", "south"] | None = ...,
+    dca_utility_bedrooms: int | None = ...,
+    dca_utility_rounding: Literal["each_dollar", "total_dollar", "total_cent"] | None = ...,
     confirmed_hadc_jurisdiction: bool | None = ...,
     unit_zip: str | None = ...,
     unit_county: str | None = ...,
@@ -842,6 +934,52 @@ def estimate_hcv(
     case_id: str | None = ...,
     ruleset_id: str | None = ...,
     administering_pha: str | None = ...,
+    documented_payment_standard: float | Decimal | str | None = ...,
+    confirmed_ah_terms: bool | None = ...,
+    prior_payment_standard: float | Decimal | str | None = ...,
+    confirmed_hadc_continuity: bool | None = ...,
+    hadc_increase_due: bool | None = ...,
+    utility_building_type: Literal[
+        "single_family",
+        "multifamily",
+        "energy_efficient",
+        "high_rise",
+        "low_rise",
+        "manufactured",
+        "duplex",
+        "townhouse",
+    ]
+    | None = ...,
+    utility_services: Sequence[
+        Literal[
+            "heat_gas",
+            "heat_electric",
+            "heat_pump",
+            "heat_bottle",
+            "heat_oil_or_bottle",
+            "cook_gas",
+            "cook_electric",
+            "cook_bottle",
+            "other_electric",
+            "air_conditioning",
+            "water_heat_gas",
+            "water_heat_electric",
+            "water_heat_bottle",
+            "water_heat_oil_or_bottle",
+            "water",
+            "sewer",
+            "trash",
+            "range",
+            "refrigerator",
+            "electric_fee",
+            "gas_fee",
+        ]
+    ]
+    | None = ...,
+    confirmed_utility_schedule: bool | None = ...,
+    dca_utility_region: Literal["north", "south"] | None = ...,
+    dca_utility_bedrooms: int | None = ...,
+    dca_utility_rounding: Literal["each_dollar", "total_dollar", "total_cent"] | None = ...,
     confirmed_hadc_jurisdiction: bool | None = ...,
     unit_zip: str | None = ...,
     unit_county: str | None = ...,
@@ -867,6 +1005,52 @@ def estimate_hcv(
     case_id: str | None = None,
     ruleset_id: str | None = None,
     administering_pha: str | None = None,
+    documented_payment_standard: float | Decimal | str | None = None,
+    confirmed_ah_terms: bool | None = None,
+    prior_payment_standard: float | Decimal | str | None = None,
+    confirmed_hadc_continuity: bool | None = None,
+    hadc_increase_due: bool | None = None,
+    utility_building_type: Literal[
+        "single_family",
+        "multifamily",
+        "energy_efficient",
+        "high_rise",
+        "low_rise",
+        "manufactured",
+        "duplex",
+        "townhouse",
+    ]
+    | None = None,
+    utility_services: Sequence[
+        Literal[
+            "heat_gas",
+            "heat_electric",
+            "heat_pump",
+            "heat_bottle",
+            "heat_oil_or_bottle",
+            "cook_gas",
+            "cook_electric",
+            "cook_bottle",
+            "other_electric",
+            "air_conditioning",
+            "water_heat_gas",
+            "water_heat_electric",
+            "water_heat_bottle",
+            "water_heat_oil_or_bottle",
+            "water",
+            "sewer",
+            "trash",
+            "range",
+            "refrigerator",
+            "electric_fee",
+            "gas_fee",
+        ]
+    ]
+    | None = None,
+    confirmed_utility_schedule: bool | None = None,
+    dca_utility_region: Literal["north", "south"] | None = None,
+    dca_utility_bedrooms: int | None = None,
+    dca_utility_rounding: Literal["each_dollar", "total_dollar", "total_cent"] | None = None,
     confirmed_hadc_jurisdiction: bool | None = None,
     unit_zip: str | None = None,
     unit_county: str | None = None,
@@ -899,7 +1083,49 @@ def estimate_hcv(
     ruleset_id : str, optional
         Optional release ID returned by coverage or an earlier assessment.
     administering_pha : str, optional
-        Authority after portability, such as GA-DCA or GA-HADC.
+        Administering authority after portability. Use GA-DCA, GA-HADC or GA-AH.
+    documented_payment_standard : float or Decimal or str, optional
+        Atlanta Housing's applicable monthly payment standard for this unit and voucher, in
+        dollars.
+    confirmed_ah_terms : bool, optional
+        Has Atlanta Housing approved this tenancy and confirmed its standard, tenant payment and
+        the ordinary lesser-of-gross-rent-or-standard subsidy method after any Moving to Work
+        exceptions and initial share test?
+    prior_payment_standard : float or Decimal or str, optional
+        HADC monthly standard in use immediately before the applicable table change, including
+        any earlier protection.
+    confirmed_hadc_continuity : bool, optional
+        Has HADC confirmed the same assistance contract and unchanged voucher size across this
+        schedule change, with no intervening unresolved change?
+    hadc_increase_due : bool, optional
+        Since the increase, has a gross rent increase raising the family share, a regular or
+        interim reexamination, or the first anniversary taken effect?
+    utility_building_type : str, optional
+        Agency worksheet category. HADC and Atlanta use multifamily or single_family. Only HADC
+        has energy_efficient. DCA distinguishes low_rise, high_rise, manufactured, duplex,
+        townhouse and single_family. Choices include single_family, multifamily,
+        energy_efficient, high_rise, low_rise, manufactured, duplex, townhouse.
+    utility_services : str, optional
+        Complete list of agency-confirmed tenant-paid worksheet rows, including applicable fixed
+        fees once. Exclude owner-paid services. Use an empty list for none. Supply this or the
+        documented allowance. Choices include heat_gas, heat_electric, heat_pump, heat_bottle,
+        heat_oil_or_bottle, cook_gas, cook_electric, cook_bottle, other_electric,
+        air_conditioning, water_heat_gas, water_heat_electric, water_heat_bottle,
+        water_heat_oil_or_bottle, water, sewer, trash, range, refrigerator, electric_fee,
+        gas_fee.
+    confirmed_utility_schedule : bool, optional
+        Did the agency confirm this standard worksheet for this unit and date, all selected
+        services and fixed fees, and any rounding? For HADC this includes use of the printed
+        bedroom columns and the annual revision date. Excludes site-specific and accommodation
+        schedules.
+    dca_utility_region : str, optional
+        Region confirmed by DCA for this utility calculation. Choices include north, south.
+    dca_utility_bedrooms : int, optional
+        DCA-confirmed bedroom column for the utility worksheet, from 0 to 6.
+    dca_utility_rounding : str, optional
+        DCA-confirmed half-up rounding of each row to dollars, the total to dollars, or the
+        total to cents. No default method is assumed. Choices include each_dollar, total_dollar,
+        total_cent.
     confirmed_hadc_jurisdiction : bool, optional
         Has HADC confirmed that it serves the proposed unit?
     unit_zip : str, optional
@@ -967,6 +1193,17 @@ def estimate_hcv(
         "case_id": case_id,
         "ruleset_id": ruleset_id,
         "administering_pha": administering_pha,
+        "documented_payment_standard": documented_payment_standard,
+        "confirmed_ah_terms": confirmed_ah_terms,
+        "prior_payment_standard": prior_payment_standard,
+        "confirmed_hadc_continuity": confirmed_hadc_continuity,
+        "hadc_increase_due": hadc_increase_due,
+        "utility_building_type": utility_building_type,
+        "utility_services": utility_services,
+        "confirmed_utility_schedule": confirmed_utility_schedule,
+        "dca_utility_region": dca_utility_region,
+        "dca_utility_bedrooms": dca_utility_bedrooms,
+        "dca_utility_rounding": dca_utility_rounding,
         "confirmed_hadc_jurisdiction": confirmed_hadc_jurisdiction,
         "unit_zip": unit_zip,
         "unit_county": unit_county,

@@ -160,6 +160,40 @@ Never fill missing estimates with zero. Count unresolved cases separately
 when summarizing results. An HTTP or transport error raises a package error
 for the call. Do not infer an eligibility result from that error.
 
+## Voucher worksheets
+
+For a tenant-based voucher, ask which agency administers the unit after any
+transfer. Use `GA-DCA`, `GA-HADC` or `GA-AH`. When the agency supplied a
+monthly allowance, pass `documented_utility_allowance` and omit worksheet
+inputs. Otherwise use only the confirmed building and tenant-paid rows.
+Never assume that a blank charge is zero.
+
+This synthetic Atlanta Housing example assumes the agency already approved
+the tenancy, confirmed the payment standard and total tenant payment, and
+confirmed the ordinary subsidy formula applies. The two-bedroom multifamily
+sheet gives $25 for electric heat and $60 for other electricity. The
+allowance is $85 and monthly assistance is $1,125.
+
+```{code-cell} ipython3
+voucher = dict(
+    as_of="2027-01-01", state="GA", administering_pha="GA-AH",
+    standard_type="ordinary_current", confirmed_ah_terms=True,
+    documented_payment_standard=1700, documented_ttp=360, contract_rent=1400,
+    unit_bedrooms=2, utility_building_type="multifamily",
+    confirmed_utility_schedule=True, utility_services=["heat_electric", "other_electric"],
+)
+housing = gcd.estimate_hcv(**voucher).iloc[0]
+housing[["payment_standard_usd", "utility_allowance_usd", "estimated_benefit_usd"]]
+```
+
+The returned `payment_standard_usd` and `utility_allowance_usd` explain
+the calculation. Do not add them to `estimated_benefit_usd`. Atlanta has
+no current automatic tract lookup. For DeKalb, an unchanged continuing
+lease needs the prior standard and confirmation of continuity. A scheduled
+increase also requires the first qualifying event. DCA needs the confirmed
+region, bedroom column and rounding method for itemized utilities. Use an
+assessment to find the next missing input.
+
 ## Protect the household
 
 Select only the columns needed for the program. Avoid names, street

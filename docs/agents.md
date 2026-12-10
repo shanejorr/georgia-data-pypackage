@@ -59,6 +59,14 @@ and the mapping between each shortcut and its API benefit ID.
    and `unavailable_rules` leave the amount missing. An API error is a
    service or request problem. Never infer a denial from one.
 
+For vouchers, use the administering agency after portability. Never infer
+confirmation from a ZIP, an address, or an old payment table. Supply one
+documented allowance or confirmed worksheet rows. Use only the service
+codes in the schema. Obtain Atlanta Housing's actual standard and tenant
+payment. Ask about an unchanged DeKalb contract before applying a lower
+standard. For DCA, ask which rounding method and fees the agency confirmed.
+Only `estimated_benefit_usd` is the total subsidy.
+
 ```python
 x = gcd.assess_benefit("wic_produce", state="GA", as_of="2027-01-01", issued_package="child")
 if x["status"] == "needs_input":

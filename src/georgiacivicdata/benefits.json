@@ -1073,7 +1073,7 @@
     "amount_period": "monthly",
     "unit": "tenant-based voucher household",
     "payee": "owner and, where applicable, household or utility supplier",
-    "coverage": "Georgia DCA ordinary voucher or HADC new admission or transfer move at a confirmed service address with a listed proposed unit ZIP and county. Supply a utility allowance and TTP or TTP inputs. From January 2027, DCA must confirm its December lookup. Other PHAs, unresolved portability and protected standards require a local schedule or determination.",
+    "coverage": "GA-DCA and GA-HADC ordinary vouchers require a covered unit and confirmed authority. From January 2027 DCA must confirm the December lookup. An unchanged HADC contract requires the prior standard. GA-AH requires Atlanta Housing approval, its documented standard and tenant payment, and confirmation of the subsidy formula. Use a documented utility allowance or agency-confirmed worksheet rows. No automatic Atlanta submarket or exception lookup.",
     "fact_schema": {
       "additionalProperties": false,
       "properties": {
@@ -1136,7 +1136,208 @@
             }
           ],
           "default": null,
+          "description": "Administering authority after portability. Use GA-DCA, GA-HADC or GA-AH.",
           "title": "Administering Pha"
+        },
+        "documented_payment_standard": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Atlanta Housing's applicable monthly payment standard for this unit and voucher, in dollars.",
+          "title": "Documented Payment Standard"
+        },
+        "confirmed_ah_terms": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has Atlanta Housing approved this tenancy and confirmed its standard, tenant payment and the ordinary lesser-of-gross-rent-or-standard subsidy method after any Moving to Work exceptions and initial share test?",
+          "title": "Confirmed Ah Terms"
+        },
+        "prior_payment_standard": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "HADC monthly standard in use immediately before the applicable table change, including any earlier protection.",
+          "title": "Prior Payment Standard"
+        },
+        "confirmed_hadc_continuity": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Has HADC confirmed the same assistance contract and unchanged voucher size across this schedule change, with no intervening unresolved change?",
+          "title": "Confirmed Hadc Continuity"
+        },
+        "hadc_increase_due": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Since the increase, has a gross rent increase raising the family share, a regular or interim reexamination, or the first anniversary taken effect?",
+          "title": "Hadc Increase Due"
+        },
+        "utility_building_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "single_family",
+                "multifamily",
+                "energy_efficient",
+                "high_rise",
+                "low_rise",
+                "manufactured",
+                "duplex",
+                "townhouse"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Agency worksheet category. HADC and Atlanta use multifamily or single_family. Only HADC has energy_efficient. DCA distinguishes low_rise, high_rise, manufactured, duplex, townhouse and single_family.",
+          "title": "Utility Building Type"
+        },
+        "utility_services": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "heat_gas",
+                  "heat_electric",
+                  "heat_pump",
+                  "heat_bottle",
+                  "heat_oil_or_bottle",
+                  "cook_gas",
+                  "cook_electric",
+                  "cook_bottle",
+                  "other_electric",
+                  "air_conditioning",
+                  "water_heat_gas",
+                  "water_heat_electric",
+                  "water_heat_bottle",
+                  "water_heat_oil_or_bottle",
+                  "water",
+                  "sewer",
+                  "trash",
+                  "range",
+                  "refrigerator",
+                  "electric_fee",
+                  "gas_fee"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Complete list of agency-confirmed tenant-paid worksheet rows, including applicable fixed fees once. Exclude owner-paid services. Use an empty list for none. Supply this or the documented allowance.",
+          "title": "Utility Services"
+        },
+        "confirmed_utility_schedule": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Did the agency confirm this standard worksheet for this unit and date, all selected services and fixed fees, and any rounding? For HADC this includes use of the printed bedroom columns and the annual revision date. Excludes site-specific and accommodation schedules.",
+          "title": "Confirmed Utility Schedule"
+        },
+        "dca_utility_region": {
+          "anyOf": [
+            {
+              "enum": [
+                "north",
+                "south"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Region confirmed by DCA for this utility calculation.",
+          "title": "Dca Utility Region"
+        },
+        "dca_utility_bedrooms": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "DCA-confirmed bedroom column for the utility worksheet, from 0 to 6.",
+          "title": "Dca Utility Bedrooms"
+        },
+        "dca_utility_rounding": {
+          "anyOf": [
+            {
+              "enum": [
+                "each_dollar",
+                "total_dollar",
+                "total_cent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "DCA-confirmed half-up rounding of each row to dollars, the total to dollars, or the total to cents. No default method is assumed.",
+          "title": "Dca Utility Rounding"
         },
         "confirmed_hadc_jurisdiction": {
           "anyOf": [
@@ -2621,7 +2822,7 @@
     "amount_period": "seasonal",
     "unit": "heating household",
     "payee": "fuel or utility vendor",
-    "coverage": "No verified final Georgia FFY 2027 heating award matrix. The DFCS detailed model plan located for October 2026 through September 2027 is marked draft.",
+    "coverage": "No verified final Georgia FFY 2027 heating award matrix. The DFCS draft proposes a $400 to $810 range. It does not establish a household award or how earlier payments affect that award.",
     "fact_schema": null
   },
   {
@@ -2629,7 +2830,7 @@
     "amount_period": "seasonal",
     "unit": "cooling household",
     "payee": "fuel or utility vendor",
-    "coverage": "No verified final Georgia FFY 2027 cooling award matrix. The DFCS detailed model plan located for October 2026 through September 2027 is marked draft.",
+    "coverage": "No verified final Georgia FFY 2027 cooling award matrix. The DFCS draft proposes a $400 to $500 range. It does not establish a household award or the effect of a prior heating payment.",
     "fact_schema": null
   }
 ]

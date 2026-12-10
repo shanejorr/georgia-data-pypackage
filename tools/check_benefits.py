@@ -35,6 +35,26 @@ def check():
             assert row.estimated_benefit_usd == single["estimated_benefit_usd"] == case["amount"]
             assert row.source_ids == single["source_ids"]
         print(program, row.status)
+    voucher = {
+        "as_of": "2027-01-01",
+        "state": "GA",
+        "administering_pha": "GA-AH",
+        "standard_type": "ordinary_current",
+        "confirmed_ah_terms": True,
+        "documented_payment_standard": 1700,
+        "documented_ttp": 360,
+        "contract_rent": 1400,
+        "unit_bedrooms": 2,
+        "utility_building_type": "multifamily",
+        "confirmed_utility_schedule": True,
+        "utility_services": ["heat_electric", "other_electric"],
+    }
+    housing = gcd.estimate_hcv(**voucher).iloc[0]
+    assert housing.payment_standard_usd == 1700
+    assert housing.utility_allowance_usd == 85
+    assert housing.estimated_benefit_usd == 1125
+    voucher["utility_services"] = ["heat_electric"]
+    assert gcd.estimate_hcv(**voucher, backend="polars")["utility_allowance_usd"][0] == 25
     ssi = next(case["facts"] for case in cases if case["benefit"] == "ssi_federal").copy()
     dates = pd.DataFrame({"as_of": [ssi.pop("as_of"), "2027-01-01"]})
     for backend in ("pandas", "polars"):

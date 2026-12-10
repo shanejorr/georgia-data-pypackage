@@ -24,7 +24,13 @@ if TYPE_CHECKING:
     import polars as pl
 
 _BATCH = 1000
-_MONEY = ("owner_payment_usd", "utility_reimbursement_usd", "estimated_benefit_usd")
+_MONEY = (
+    "payment_standard_usd",
+    "utility_allowance_usd",
+    "owner_payment_usd",
+    "utility_reimbursement_usd",
+    "estimated_benefit_usd",
+)
 _RESULT = ("status", "reason", "ruleset_id", "amount_period", "source_ids", *_MONEY)
 _COMMON = ("as_of", "state", "case_id", "ruleset_id")
 
@@ -98,6 +104,10 @@ def _inputs(schema: dict[str, Any]) -> list[dict[str, Any]]:
             kinds = [p.get("format", p.get("type", "any")) for p in parts]
             choices = [str(v) for p in parts for v in p.get("enum", [])]
             choices.extend(str(p["const"]) for p in parts if "const" in p)
+            for part in parts:
+                if "items" in part:
+                    for child in _parts(part["items"], schema):
+                        choices.extend(str(value) for value in child.get("enum", []))
             rows.append(
                 {
                     "field": prefix + name,
@@ -530,7 +540,8 @@ def estimate_benefit(
         ruleset_id, amount_period, source_ids and estimated_benefit_usd.
         Only estimated and ineligible are resolved. A missing amount for
         needs_input, invalid_input or unavailable_rules must stay missing.
-        Voucher results split owner payments and utility reimbursements.
+        Voucher results include the payment standard and utility allowance,
+        plus the owner payment and any utility reimbursement.
 
     See Also
     --------
