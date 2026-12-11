@@ -174,32 +174,55 @@ file.
 
 ## Maintaining the benefits calculator
 
-`_benefits.py` handles discovery, assessments and batches.
+`_benefits.py` handles discovery, releases, assessments and batches.
 `_benefit_estimates.py` contains the generated program shortcuts.
 Keep calculations and eligibility rules in the API. Never log, cache or
 record private case data. Use synthetic fixtures only.
 
-The initial `src/georgiacivicdata/benefits.json` came from `GET /api/v1/benefits`
-on the georgia-data `benefits-calculator` branch at `6ddfa19a` on
-2026-12-10. It was refreshed from `staging` at `b3b9567e`. CI checks the
-generated file offline. The weekly live job also
-compares program IDs and input schemas against the deployed API.
+**Fixed output columns.** Shane's rule: a benefit's output has the same
+column names every time, whatever the input (household size, facts left
+out, an invalid case, unavailable rules, an empty table). Estimates hold
+`case_id` and the results, never the submitted facts, because the API
+flattens nested facts into a varying number of columns
+(`children_1_age_band`, ...). `reason_params` and `questions` stay the
+API's JSON text in estimates; assessments parse them into a dict and a
+table. `tests/fixtures/benefit-columns.json` lists every benefit's columns
+and types for estimates, assessments, questions and releases. The R
+package commits a byte-identical copy and both test suites check its MD5
+(`COLUMNS_MD5`). Change the file, the constants in `_benefits.py`
+(`_HEAD`, `_MIDDLE`, `_RESULT_COLUMNS`) and the R package together. A
+program the package does not know gets the shared columns only.
+
+The `src/georgiacivicdata/benefits.json` snapshot is `GET /api/v1/benefits`
+from the staging deployment of georgia-data commit `2aa03108` on
+2026-12-11: seven programs (the LIHEAP components were removed from the
+API that day). CI checks the generated file offline. The weekly live job
+also compares program IDs and input schemas against the deployed API.
 
 1. Run `uv run python tools/generate_benefits.py --check` to verify the local files.
    Append `--catalog URL` or `--catalog PATH` to compare a candidate catalog.
 2. Review any changes, then replace the snapshot with the reviewed JSON
-   array. Update the generator's program mapping, public exports, reference
-   index, guide and synthetic cases for added or removed programs.
+   array. Update the generator's program mapping (and `RESULT_COLUMNS`),
+   public exports, reference index, guide, synthetic cases and the shared
+   column fixture for added or removed programs.
 3. Run `uv run python tools/generate_benefits.py`.
    Review the generated signatures and run the offline suite.
 4. With a local API on port 18869, run
    `uv run --extra polars python tools/check_benefits.py 18869`.
    To test a deployed staging build, run
    `uv run --extra polars python tools/check_benefits.py --staging`.
-   Both modes compare the catalog first, then exercise all programs,
-   the January SSI change, follow-ups and a 1,001-row batch with synthetic
-   cases. They reject arbitrary hosts. The published client stays on
-   production. Only use staging after the calculator and its data are live.
+   Both modes compare the catalog first, then exercise all programs, the
+   fixed columns against the API's own result columns, releases, Spanish
+   text, the January SSI change, follow-ups and a 1,001-row batch with
+   synthetic cases. They reject arbitrary hosts. The published client stays
+   on production. Only use staging after the calculator and its data are
+   live. The benefits assessment rate limit makes the check pause for about
+   a minute.
+5. The benefits article was executed against staging, before the
+   production release, by inserting a first cell that sets
+   `_api.build_url.__defaults__` to the staging origin and removing that
+   cell before saving. Once production serves the benefits routes, use
+   `uv run python docs/precompile.py benefits` as for the other articles.
 
 ## Testing rules
 

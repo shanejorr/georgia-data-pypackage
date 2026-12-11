@@ -13,9 +13,9 @@ kernelspec:
 
 These synthetic examples were run against the Georgia Civic Data staging API.
 To run them with the package, use a release of the public API that includes
-the benefits routes. Estimates are conditional on the administering agency's
-eligibility, enrollment and funding decisions. The examples use January 1,
-2027 in Georgia.
+the benefits routes. The calculator returns estimates, not eligibility
+decisions: the administering agency decides eligibility, enrollment and the
+amount paid. The examples use January 1, 2027 in Georgia.
 
 ## Start with the program and date
 
@@ -42,6 +42,16 @@ public URL parameters. For vouchers, check the administering authority and
 proposed unit ZIP, then the county if ambiguous. For CAPS, check the provider
 county. Send household facts only through an estimate or assessment.
 
+Each set of dated rules is a release. `gcd.benefit_releases()` lists them,
+newest first. Housing vouchers have two: one for December 2026 and one
+from January 2027. `selected_today` marks the release a request dated today
+uses. `valid_through` is the last date a release covers.
+
+```{code-cell} ipython3
+releases = gcd.benefit_releases("hcv_tenant_based")
+releases[["ruleset_id", "valid_from", "valid_through", "selected_today"]].head()
+```
+
 `gcd.benefit_inputs()` shows current field names, types and choices. A
 required field in a nested object applies when that object is supplied.
 Other questions depend on earlier answers.
@@ -54,12 +64,22 @@ inputs.loc[inputs.field == "substitution", "choices"].iloc[0]
 ## Ask one question at a time
 
 When the exchange is unknown, leave it out. The assessment returns the
-next question without assuming a zero payment.
+next question without assuming a zero payment. `questions` is a table with
+one row per question.
 
 ```{code-cell} ipython3
 facts = {"as_of": day, "state": "GA", "issued_package": "child"}
 first = gcd.assess_benefit("wic_produce", **facts)
-print(first["status"], first["questions"][0]["question"])
+print(first["status"], first["reason_code"])
+first["questions"][["field", "type", "question"]].head()
+```
+
+Set `lang="es"` for the reason, questions and calculation in Spanish. Codes,
+field names, choices and amounts stay the same.
+
+```{code-cell} ipython3
+spanish = gcd.assess_benefit("wic_produce", lang="es", **facts)
+print(spanish["reason_code"], spanish["questions"]["question"].iloc[0])
 ```
 
 The participant confirms they kept the juice. Reuse the same date and
@@ -71,15 +91,25 @@ Check coverage again when the date or authority changes.
 facts.update(ruleset_id=first["ruleset_id"], substitution="none")
 answer = gcd.assess_benefit("wic_produce", include_trace=True, **facts)
 print(answer["status"], answer["estimated_benefit_usd"])
-print(answer["trace"]["calculation"])
+print(answer["calculation"])
 ```
 
-The $27 is the child's full monthly produce credit. Save the `ruleset_id`
-to use the same dated schedule on a later call. Record `schedule_sha256`
-for the schedule and `engine_revision` for the running formula. Check
-`withdrawn` when using a historical pin. `source_ids` identify evidence
-down to a passage or table cell. `policy_references` may include additional
-policy URLs. A trace also contains private inputs.
+The $27 is the estimated full monthly produce credit for the child's
+package. Save the `ruleset_id` to use the same dated schedule on a later
+call. Record `schedule_sha256` for the schedule and `engine_revision` for
+the running formula. Check `withdrawn` when using a historical pin.
+`source_ids` identify evidence down to a passage or table cell.
+`policy_references` may include additional policy URLs. A trace also
+contains private inputs.
+
+An assessment always has the same keys, in the same order, whatever the
+outcome: the benefit's estimate columns, then `calculation`,
+`submitted_inputs` and `trace`. A missing value is `None` and an empty list
+stays a list.
+
+```{code-cell} ipython3
+list(answer)
+```
 
 ## Compare many cases
 
@@ -95,7 +125,7 @@ shared = dict(as_of=day, state="GA", substitution="none")
 result = gcd.estimate_wic(data=cases, **shared)
 generic = gcd.estimate_benefit("wic_produce", data=cases, **shared)
 assert result.equals(generic)
-result[["case_id", "status", "amount_period", "estimated_benefit_usd"]].head()
+result[["case_id", "status", "reason_code", "estimated_benefit_usd"]].head()
 ```
 
 Use one benefit per call. Each row can have its own date, release and
@@ -104,12 +134,45 @@ appear in both. The package splits requests at 1,000 rows and preserves
 input order. Use opaque string IDs and keep ZIP codes as text.
 Use pandas or Polars for the input. Choose `backend="polars"` for Polars output with the optional Polars dependency installed.
 
+## Rely on fixed columns
+
+A benefit's estimates always have the same columns, in the same order and
+with the same types. Household size, facts left out, invalid cases, rules
+that need agency review and an empty table do not change them. Only the
+voucher estimates add four amounts: `payment_standard_usd`,
+`utility_allowance_usd`, `owner_payment_usd` and `utility_reimbursement_usd`.
+
+```{code-cell} ipython3
+list(result.columns)
+```
+
+The table does not repeat the submitted facts. Rows keep the input order,
+so join the results to your cases by `case_id` or by position.
+
+```{code-cell} ipython3
+joined = pd.concat([cases, result.drop(columns="case_id")], axis=1)
+joined[["case_id", "issued_package", "estimated_benefit_usd"]].head()
+```
+
+An empty table returns the same columns without calling the API.
+
+```{code-cell} ipython3
+empty = gcd.estimate_wic(data=cases.iloc[:0], **shared)
+len(empty), list(empty.columns) == list(result.columns)
+```
+
+`reason_params` and `questions` hold the API's JSON text, because their
+shape depends on the reason. Parse them with `json.loads()`, or call
+`gcd.assess_benefit()` for one case to get them as a dict and a table.
+`source_ids` and `policy_references` are lists of strings.
+
 ## Export a spreadsheet
 
 Use `estimate_benefit_csv()` for the API's CSV export of up to 1,000 rows.
 Set `spreadsheet_safe=True` before opening the CSV in spreadsheet software.
 The API prefixes potentially formula-like text and headers with an apostrophe.
-CSV fields for missing amounts are blank.
+CSV fields for missing amounts are blank. Unlike the estimate table, the
+export repeats the submitted facts, so its columns depend on the cases.
 
 ```{code-cell} ipython3
 from io import StringIO
@@ -145,10 +208,11 @@ grg[["status", "estimated_benefit_usd"]].head()
 ```
 
 For a batch, each `children` cell contains a list of that case's records.
-For example, `cases["children"] = [[child], [child, child]]` gives the two cases one and two children.
-The service flattens submitted fields in estimate results using one-based
-numbers such as `children_1_parent_in_home`. Send the original nested
-facts again when reassessing.
+For example, `cases["children"] = [[child], [child, child]]` gives the two
+cases one and two children. Both rows still return the same columns. The
+CSV export numbers nested facts in its columns, such as
+`children_1_parent_in_home`. Send the original nested facts again when
+reassessing.
 
 ## Choose the correct unit
 
@@ -161,13 +225,11 @@ facts again when reassessing.
 | `hcv_tenant_based` | `gcd.estimate_hcv()` | Monthly voucher assistance including utility reimbursement |
 | `ga_grg_monthly` | `gcd.estimate_grg()` | Monthly grandparent supplement |
 | `ga_caps` | `gcd.estimate_caps()` | Weekly child care scholarship |
-| `ga_liheap_heating` | `gcd.estimate_liheap_heating()` | Seasonal heating payment, pending a verified schedule |
-| `ga_liheap_cooling` | `gcd.estimate_liheap_cooling()` | Seasonal cooling payment, pending a verified schedule |
 
 SNAP uses the household's actual TANF and SSI receipts. A separate
 estimate for another benefit cannot establish what the household received.
 For vouchers, the total already includes the owner payment and any utility
-reimbursement. Keep monthly, weekly and seasonal amounts separate.
+reimbursement. Keep monthly and weekly amounts separate.
 
 ## Use conditional inputs
 
@@ -188,6 +250,51 @@ reimbursement. Keep monthly, weekly and seasonal amounts separate.
 | `invalid_input` | Correct the case before estimating again. |
 | `unavailable_rules` | Report the coverage gap and keep the amount missing. |
 
+Each status has a few reason codes. Branch on `reason_code`, not on the
+`reason` text: the text can be reworded or translated, but a code keeps its
+meaning. `reason_params` adds details such as the field involved or a
+`rule` that names the specific case.
+
+| Reason code | Status | Meaning |
+|---|---|---|
+| `estimated` | `estimated` | The amount was estimated from the approved rules for this date. |
+| `missing_fact` | `needs_input` | A fact is needed. `reason` repeats the first question. |
+| `invalid_field` | `invalid_input` | A field has the wrong type or value, or is not in the fact schema. |
+| `invalid_number` | `invalid_input` | A number is too large or not finite. |
+| `input_not_accepted` | `invalid_input` | A chat transcript, or input nested too deeply. |
+| `date_before_coverage` | `invalid_input` | The date is before the calculator's first date. |
+| `conflicting_facts` | `invalid_input` | Supplied facts conflict or do not apply to this case. |
+| `no_release_for_date` | `unavailable_rules` | No approved release covers this program and date. |
+| `schedule_unavailable` | `unavailable_rules` | The pinned rules or schedules could not be loaded. |
+| `state_not_covered` | `unavailable_rules` | Only Georgia rules are available. |
+| `outside_schedule` | `unavailable_rules` | The verified tables have no amount for this case. |
+| `documented_value_required` | `unavailable_rules` | The agency's documented amount or detail is needed. |
+| `agency_review_required` | `unavailable_rules` | The administering agency must decide the case. No estimate is made. |
+| `income_over_limit` | `ineligible` | Income is over the program limit. |
+| `resources_over_limit` | `ineligible` | Resources are over the program limit. |
+| `family_share_over_limit` | `ineligible` | The family's share of the cost is over the program limit. |
+| `sanction_or_time_limit` | `ineligible` | A sanction or time limit ends assistance this month. |
+| `eligibility_condition_not_met` | `ineligible` | Another eligibility condition is not met. |
+
+Here the second case is dated after the last CAPS release and the third is
+outside Georgia. Neither gets an amount, and the columns do not change.
+
+```{code-cell} ipython3
+caps_child = {"age_band": "preschool", "published_weekly_rate": 200}
+caps_cases = pd.DataFrame({
+    "case_id": ["a", "b", "c"],
+    "as_of": [day, "2028-06-01", day],
+    "state": ["GA", "GA", "FL"],
+    "children": [[caps_child], [caps_child], [caps_child]],
+})
+caps = gcd.estimate_caps(
+    data=caps_cases, stage="initial", eligibility_confirmed=True,
+    ordinary_full_time=True, family_size=3, annual_applicable_income=26000,
+    fee_waived=False, provider_county="Cobb", provider_type="center",
+)
+caps[["case_id", "status", "reason_code", "estimated_benefit_usd"]].head()
+```
+
 A missing estimate differs from an ordinary dataset's suppressed count.
 Never fill missing estimates with zero. Count unresolved cases separately
 when summarizing results. An HTTP or transport error raises a package error
@@ -205,7 +312,7 @@ This synthetic Atlanta Housing example assumes the agency already approved
 the tenancy, confirmed the payment standard and total tenant payment, and
 confirmed the ordinary subsidy formula applies. The two-bedroom multifamily
 sheet gives $25 for electric heat and $60 for other electricity. The
-allowance is $85 and monthly assistance is $1,125.
+allowance is $85 and the estimated monthly assistance is $1,125.
 
 ```{code-cell} ipython3
 voucher = dict(
@@ -247,30 +354,12 @@ increase is pending. If the calculator derives DCA tenant payment from January
 decision. Itemized utilities require the confirmed region, bedroom column
 and rounding method.
 
-## Read plan guidance when an amount is unavailable
-
-LIHEAP exposes the published plan for heating and cooling. Here heating uses
-household size and annual income for a reference comparison. Both components
-accept a fuel-account credit and whether the household already received
-a payment for that component this program year.
-
-```{code-cell} ipython3
-heating = gcd.assess_benefit(
-    "ga_liheap_heating", as_of=day, state="GA", household_size=2,
-    annual_income=29000, fuel_credit=0, previous_component_payment=False,
-    include_trace=True,
-)
-print(heating["status"], heating["estimated_benefit_usd"])
-print(heating["trace"]["calculation"][-1])
-```
-
-The missing payment matrix leaves the amount unresolved. Use the plan
-guidance and the applicable local agency to understand the next step.
-
 ## Protect the household
 
 Select only the columns needed for the program. Avoid names, street
 addresses, government identifiers and free text. Estimates and assessments
-send facts to the API by POST. The package bypasses its caches. Returned
-tables echo facts, and assessments can include the entire submitted case.
-Keep private results out of logs, shared notebooks and support requests.
+send facts to the API by POST. The package bypasses its caches. Estimate
+tables carry only `case_id` and results. Assessments repeat the submitted
+case in `submitted_inputs`, a trace contains private inputs, and the CSV
+export repeats submitted facts. Keep private results out of logs, shared
+notebooks and support requests.

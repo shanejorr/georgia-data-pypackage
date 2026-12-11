@@ -125,8 +125,9 @@ only the point reaches the Georgia Civic Data API.
 
 ## Estimate Georgia benefits
 
-The calculator requires a deployment with the benefits routes. This
-synthetic WIC example returns a $27 monthly produce credit.
+The calculator requires a deployment with the benefits routes. It returns
+estimates, not eligibility decisions. This synthetic WIC example returns an
+estimated $27 monthly produce credit.
 
 ```python
 import georgiacivicdata as gcd
@@ -134,17 +135,20 @@ import georgiacivicdata as gcd
 result = gcd.estimate_wic(
     as_of="2027-01-01", state="GA", issued_package="child", substitution="none"
 )
-result[["status", "estimated_benefit_usd"]].head()
+result[["status", "reason_code", "estimated_benefit_usd"]].head()
 ```
 
-Find programs with `gcd.benefits()` and fields with
-`gcd.benefit_inputs("snap")`. Pass a pandas or Polars table to
-`gcd.estimate_snap(data=cases)` or `gcd.estimate_benefit("snap", data=cases)`.
-Start partial cases with `gcd.assess_benefit()`. A missing amount is
-unresolved. Use `gcd.estimate_benefit_csv()` with `spreadsheet_safe=True`
-to export up to 1,000 cases for a spreadsheet. The benefits vignette walks
-through coverage checks, follow-up questions, nested facts, batches and exports.
-[Benefits vignette](https://georgiacivicdata.org/py/articles/benefits.html)
+Find programs with `gcd.benefits()`, dated rule releases with
+`gcd.benefit_releases()` and fields with `gcd.benefit_inputs("snap")`.
+Pass a pandas or Polars table to `gcd.estimate_snap(data=cases)` or
+`gcd.estimate_benefit("snap", data=cases)`. Each benefit's results have the
+same columns every time, whatever the household. Start partial cases with
+`gcd.assess_benefit()`, and add `lang="es"` for Spanish text. A missing
+amount is unresolved. Use `gcd.estimate_benefit_csv()` with
+`spreadsheet_safe=True` to export up to 1,000 cases for a spreadsheet. The
+benefits article walks through coverage checks, follow-up questions,
+reason codes, nested facts, batches and exports.
+[Benefits article](https://georgiacivicdata.org/py/articles/benefits.html)
 
 ## Documentation
 
