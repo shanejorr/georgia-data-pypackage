@@ -623,6 +623,12 @@ def _amount(value: Any) -> float | None:
     return float(value)
 
 
+def _flag(value: Any) -> bool | None:
+    if value is None or isinstance(value, bool):
+        return value
+    raise _invalid_response()
+
+
 def _record(value: Any) -> dict[str, Any]:
     if value is None:
         return {}
@@ -665,10 +671,7 @@ def _assessment(program: str, raw: dict[str, Any], backend: str) -> dict[str, An
     out["questions"] = _questions(raw.get("questions"), backend)
     for key in ("ruleset_id", "amount_period", "engine_revision", "schedule_sha256"):
         out[key] = _text(raw.get(key))
-    withdrawn = raw.get("withdrawn")
-    if withdrawn is not None and not isinstance(withdrawn, bool):
-        raise _invalid_response()
-    out["withdrawn"] = withdrawn
+    out["withdrawn"] = _flag(raw.get("withdrawn"))
     for key in _REFERENCES:
         out[key] = _strings(raw.get(key))
     for key in _amounts(program):
@@ -681,15 +684,18 @@ def _assessment(program: str, raw: dict[str, Any], backend: str) -> dict[str, An
 
 def _row(raw: dict[str, Any], columns: Sequence[str]) -> dict[str, Any]:
     """One estimate row with exactly the program's columns."""
-    row = {}
+    row: dict[str, Any] = {}
     for key in columns:
         value = raw.get(key)
         if key in _REFERENCES:
-            value = _strings(value)
-        # reason_params and questions stay the API's JSON text: their shape varies by row.
-        elif key in ("reason_params", "questions") and not isinstance(value, (str, type(None))):
-            raise _invalid_response()
-        row[key] = value
+            row[key] = _strings(value)
+        elif key == "withdrawn":
+            row[key] = _flag(value)
+        elif key.endswith("_usd"):
+            row[key] = _amount(value)
+        else:
+            # reason_params and questions stay the API's JSON text: their shape varies.
+            row[key] = _text(value)
     return row
 
 
