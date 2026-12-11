@@ -78,6 +78,7 @@ See the [calculator guide](articles/benefits.ipynb) for partial cases, nested in
    benefits
    benefit_inputs
    benefit_coverage
+   benefit_releases
    assess_benefit
    estimate_benefit
    estimate_benefit_csv
@@ -88,8 +89,6 @@ See the [calculator guide](articles/benefits.ipynb) for partial cases, nested in
    estimate_hcv
    estimate_grg
    estimate_caps
-   estimate_liheap_heating
-   estimate_liheap_cooling
 ```
 
 ## Utilities

@@ -150,29 +150,5 @@
         }
       ]
     }
-  },
-  {
-    "benefit": "ga_liheap_heating",
-    "wrapper": "estimate_liheap_heating",
-    "amount": null,
-    "facts": {
-      "as_of": "2026-12-10",
-      "state": "GA",
-      "household_size": 2,
-      "annual_income": 29000,
-      "fuel_credit": 0,
-      "previous_component_payment": false
-    }
-  },
-  {
-    "benefit": "ga_liheap_cooling",
-    "wrapper": "estimate_liheap_cooling",
-    "amount": null,
-    "facts": {
-      "as_of": "2026-12-10",
-      "state": "GA",
-      "fuel_credit": 0,
-      "previous_component_payment": false
-    }
   }
 ]

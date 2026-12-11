@@ -159,11 +159,12 @@
             "earned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -172,11 +173,12 @@
             "unearned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -185,11 +187,12 @@
             "resources": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -198,11 +201,12 @@
             "shelter": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -211,11 +215,12 @@
             "care": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -224,11 +229,12 @@
             "support": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -335,11 +341,12 @@
         "qualifying_liheap_payment": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -388,11 +395,12 @@
         "documented_utility_allowance": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -492,11 +500,12 @@
         "countable_resources": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -510,11 +519,12 @@
         "earned_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -528,11 +538,12 @@
         "other_unearned_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -546,11 +557,12 @@
         "tanf_received": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -564,11 +576,12 @@
         "ssi_received": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -582,11 +595,12 @@
         "dependent_care": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -600,11 +614,12 @@
         "child_support_paid": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -618,11 +633,12 @@
         "medical_expenses": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -636,11 +652,12 @@
         "shelter_cost": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -697,11 +714,12 @@
             "earned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -710,11 +728,12 @@
             "unearned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -724,11 +743,12 @@
               "items": {
                 "anyOf": [
                   {
+                    "maximum": 999999999.99,
                     "minimum": 0.0,
                     "type": "number"
                   },
                   {
-                    "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                     "type": "string"
                   }
                 ]
@@ -842,11 +862,12 @@
         "related_resources": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -897,11 +918,12 @@
         "shelter_value": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -933,11 +955,12 @@
         "current_insurance_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -951,11 +974,12 @@
         "insurance_increase": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -999,11 +1023,12 @@
         "countable_resources": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1043,11 +1068,12 @@
         "current_earned": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1061,11 +1087,12 @@
         "current_unearned": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1079,11 +1106,12 @@
         "budget_earned": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1097,11 +1125,12 @@
         "budget_unearned": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1192,10 +1221,11 @@
           "anyOf": [
             {
               "exclusiveMinimum": 0.0,
+              "maximum": 999999999.99,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1223,10 +1253,11 @@
           "anyOf": [
             {
               "exclusiveMinimum": 0.0,
+              "maximum": 999999999.99,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1557,11 +1588,12 @@
         "contract_rent": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1574,11 +1606,12 @@
         "documented_utility_allowance": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1603,11 +1636,12 @@
         "monthly_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1620,11 +1654,12 @@
         "applicable_minimum_rent": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1637,11 +1672,12 @@
         "designated_welfare_rent": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1654,11 +1690,12 @@
         "documented_ttp": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1671,11 +1708,12 @@
         "monthly_adjusted_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -1717,11 +1755,12 @@
             "unearned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -1755,11 +1794,12 @@
             "verified_monthly_expense": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -1791,11 +1831,12 @@
             "earned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -1804,11 +1845,12 @@
             "unearned": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -1822,11 +1864,12 @@
             "outside_support": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -1835,11 +1878,12 @@
             "other_verified_contributions": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -2088,11 +2132,12 @@
         "countable_resources": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -2109,11 +2154,12 @@
               "items": {
                 "anyOf": [
                   {
+                    "maximum": 999999999.99,
                     "minimum": 0.0,
                     "type": "number"
                   },
                   {
-                    "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                     "type": "string"
                   }
                 ]
@@ -2131,11 +2177,12 @@
         "monthly_unearned_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -2338,11 +2385,12 @@
         "monthly_income_excluding_tanf": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -2470,11 +2518,12 @@
             "published_weekly_rate": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 },
                 {
@@ -2520,11 +2569,12 @@
             "published_daily_rate": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 },
                 {
@@ -2626,11 +2676,12 @@
             "authorized_weekly_rate": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 },
                 {
@@ -2691,11 +2742,12 @@
             "weekly_approved_hours": {
               "anyOf": [
                 {
+                  "maximum": 999999999.99,
                   "minimum": 0.0,
                   "type": "number"
                 },
                 {
-                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
                   "type": "string"
                 }
               ],
@@ -2837,11 +2889,12 @@
         "previous_weekly_fee": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -2882,11 +2935,12 @@
         "annual_applicable_income": {
           "anyOf": [
             {
+              "maximum": 999999999.99,
               "minimum": 0.0,
               "type": "number"
             },
             {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
+              "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,12}0*$)\\d{0,9}\\.\\d{0,2}0*$)",
               "type": "string"
             },
             {
@@ -2986,262 +3040,6 @@
         }
       },
       "title": "Caps",
-      "type": "object"
-    }
-  },
-  {
-    "benefit_id": "ga_liheap_heating",
-    "amount_period": "seasonal",
-    "unit": "heating household",
-    "payee": "energy supplier or household without a supplier agreement",
-    "coverage": "Accepted Georgia FFY 2027 plan. Heating dates, priority, fuel credits and published income guidance only. The $400 to $810 range cannot determine an award without the payment matrix.",
-    "fact_schema": {
-      "additionalProperties": false,
-      "properties": {
-        "case_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Case Id"
-        },
-        "as_of": {
-          "anyOf": [
-            {
-              "format": "date",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Which date is the estimate for?",
-          "title": "As Of"
-        },
-        "state": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "In which state do you live?",
-          "title": "State"
-        },
-        "ruleset_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Ruleset Id"
-        },
-        "household_size": {
-          "anyOf": [
-            {
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "How many people are in the household?",
-          "title": "Household Size"
-        },
-        "annual_income": {
-          "anyOf": [
-            {
-              "minimum": 0.0,
-              "type": "number"
-            },
-            {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Annual household income in dollars for comparison with the published heating limits.",
-          "title": "Annual Income"
-        },
-        "fuel_credit": {
-          "anyOf": [
-            {
-              "minimum": 0.0,
-              "type": "number"
-            },
-            {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Credit on this particular fuel account, in dollars.",
-          "title": "Fuel Credit"
-        },
-        "previous_component_payment": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Already received a regular or crisis benefit for this same component this program year?",
-          "title": "Previous Component Payment"
-        }
-      },
-      "title": "EnergyFacts",
-      "type": "object"
-    }
-  },
-  {
-    "benefit_id": "ga_liheap_cooling",
-    "amount_period": "seasonal",
-    "unit": "cooling household",
-    "payee": "energy supplier or household without a supplier agreement",
-    "coverage": "Accepted Georgia FFY 2027 plan. Cooling dates, priority and fuel credits only. The $400 to $500 range cannot determine an award without the payment matrix.",
-    "fact_schema": {
-      "additionalProperties": false,
-      "properties": {
-        "case_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Case Id"
-        },
-        "as_of": {
-          "anyOf": [
-            {
-              "format": "date",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Which date is the estimate for?",
-          "title": "As Of"
-        },
-        "state": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "In which state do you live?",
-          "title": "State"
-        },
-        "ruleset_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Ruleset Id"
-        },
-        "household_size": {
-          "anyOf": [
-            {
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "How many people are in the household?",
-          "title": "Household Size"
-        },
-        "annual_income": {
-          "anyOf": [
-            {
-              "minimum": 0.0,
-              "type": "number"
-            },
-            {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Annual household income in dollars for comparison with the published heating limits.",
-          "title": "Annual Income"
-        },
-        "fuel_credit": {
-          "anyOf": [
-            {
-              "minimum": 0.0,
-              "type": "number"
-            },
-            {
-              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Credit on this particular fuel account, in dollars.",
-          "title": "Fuel Credit"
-        },
-        "previous_component_payment": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Already received a regular or crisis benefit for this same component this program year?",
-          "title": "Previous Component Payment"
-        }
-      },
-      "title": "EnergyFacts",
       "type": "object"
     }
   }

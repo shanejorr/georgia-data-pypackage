@@ -11,6 +11,15 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Program amounts reported before estimated_benefit_usd (see _RESULT_COLUMNS).
+RESULT_COLUMNS = {
+    "hcv_tenant_based": (
+        "payment_standard_usd",
+        "utility_allowance_usd",
+        "owner_payment_usd",
+        "utility_reimbursement_usd",
+    ),
+}
 PROGRAMS = {
     "wic_produce": ("wic", "WIC produce credit"),
     "snap": ("snap", "SNAP allotment"),
@@ -19,8 +28,6 @@ PROGRAMS = {
     "ga_tanf": ("tanf", "Georgia TANF cash grant"),
     "ga_grg_monthly": ("grg", "Georgia grandparent supplement"),
     "ga_caps": ("caps", "Georgia CAPS child care scholarship"),
-    "ga_liheap_heating": ("liheap_heating", "Georgia LIHEAP heating award"),
-    "ga_liheap_cooling": ("liheap_cooling", "Georgia LIHEAP cooling award"),
 }
 HELP = {
     "as_of": "Georgia benefit date, either a date or YYYY-MM-DD, starting 2026-12-10.",
@@ -60,7 +67,7 @@ HELP = {
 
 
 def schema_for(item):
-    # Until LIHEAP has a published fact schema, send only the common envelope.
+    # A program without a published fact schema takes only the common envelope.
     return item["fact_schema"] or {
         "properties": {
             field: {"type": "string", **({"format": "date"} if field == "as_of" else {})}
@@ -217,19 +224,13 @@ if TYPE_CHECKING:
             default = "..." if backend else "None"
             args = [f"data: Frame | None = {default}"]
             args += [f"{k}: {annotation(v, schema)} | None = {default}" for k, v in props.items()]
+            args.append('lang: Literal["en", "es"] = ' + ("..." if backend else '"en"'))
             args.append("backend: " + (backend or "str | None = None"))
             signature = f"def estimate_{short}(*, " + ", ".join(args) + f") -> {result}:"
             if backend:
                 code.extend(["@overload", signature + " ..."])
                 continue
             code.extend([signature, f'    """Estimate the {item["amount_period"]} {title}.', ""])
-            if program.startswith("ga_liheap_"):
-                code += [
-                    "    The accepted plan provides guidance. The API returns unavailable_rules",
-                    "    and a missing amount while the payment matrix is unavailable.",
-                    "    Use assess_benefit with include_trace=True for the guidance.",
-                    "",
-                ]
             code += [
                 "    Parameters",
                 "    ----------",
@@ -244,16 +245,40 @@ if TYPE_CHECKING:
                 code.append(
                     textwrap.indent(textwrap.fill(description(k, v, schema), 88), "        ")
                 )
+            names = [
+                "case_id",
+                "status",
+                "reason_code",
+                "reason",
+                "reason_params",
+                "questions",
+                "ruleset_id",
+                "amount_period",
+                "engine_revision",
+                "schedule_sha256",
+                "withdrawn",
+                "policy_references",
+                "source_ids",
+                *RESULT_COLUMNS.get(program, ()),
+            ]
+            columns = (
+                "One row per case, in order, with the same columns and types on every call: "
+                + ", ".join(names)
+                + " and estimated_benefit_usd."
+            )
             code.extend(
                 [
+                    '    lang : {"en", "es"}, optional',
+                    "        Language of the reason and question text. Codes stay the same.",
                     "    backend : str, optional",
                     "        Choose pandas or polars, or use the package setting.",
                     "",
                     "    Returns",
                     "    -------",
                     "    DataFrame",
-                    "        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.",
-                    "        Use assess_benefit to resolve a missing amount or ask questions.",
+                    textwrap.indent(textwrap.fill(columns, 80), "        "),
+                    "        Submitted facts are not repeated. A missing amount is unresolved:",
+                    "        use assess_benefit for the next question. See estimate_benefit.",
                     "",
                     "    See Also",
                     "    --------",
@@ -264,7 +289,8 @@ if TYPE_CHECKING:
                     *example(short, examples[program]),
                     '    """',
                     "    facts = {" + ", ".join(f"{k!r}: {k}" for k in props) + "}",
-                    f"    return _estimate({program!r}, data, backend, facts, typed=True)",
+                    f"    return _estimate({program!r}, data, backend, facts, "
+                    "typed=True, lang=lang)",
                 ]
             )
     return subprocess.run(

@@ -11,30 +11,36 @@ import pandas as pd
 import polars as pl
 
 import georgiacivicdata as gcd
-from georgiacivicdata import _api
+from georgiacivicdata import _api, _benefits
 
 
 def check():
     cases = json.loads(Path("tests/fixtures/benefits.json").read_bytes())
+    spec = json.loads(Path("tests/fixtures/benefit-columns.json").read_bytes())
     catalog = gcd.benefits()
+    programs = catalog.benefit_id.tolist()
+    assert programs == list(spec["estimate"]), "Update benefit-columns.json in both packages."
     for case in cases:
         program = case["benefit"]
-        assert program in catalog.benefit_id.tolist()
+        assert program in programs
+        columns = [name for name, _ in spec["estimate"][program]]
+        keys = [name for name, _ in spec["assessment"][program]]
         facts = case["facts"]
         typed = getattr(gcd, case["wrapper"])(**facts)
         generic = gcd.estimate_benefit(program, **facts)
         assert typed.equals(generic)
+        assert list(typed.columns) == columns
+        # The API's own result columns, after the echoed facts, match the fixture.
+        (raw,) = _benefits._post_json(program, "estimate", {"rows": [facts]}, lang="en")
+        assert list(raw)[list(raw).index("status") :] == columns[1:], program
         single = gcd.assess_benefit(program, **facts)
+        assert list(single) == keys
         row = typed.iloc[0]
-        assert row.status == single["status"]
-        if case["amount"] is None:
-            assert row.status == "unavailable_rules"
-            assert pd.isna(row.estimated_benefit_usd)
-        else:
-            assert row.status == "estimated"
-            assert row.estimated_benefit_usd == single["estimated_benefit_usd"] == case["amount"]
-            assert row.source_ids == single["source_ids"]
-        print(program, row.status)
+        assert row.status == single["status"] == "estimated"
+        assert row.reason_code == single["reason_code"] == "estimated"
+        assert row.estimated_benefit_usd == single["estimated_benefit_usd"] == case["amount"]
+        assert row.source_ids == single["source_ids"]
+        print(program, row.status, row.estimated_benefit_usd)
     voucher = {
         "as_of": "2027-01-01",
         "state": "GA",
@@ -62,10 +68,45 @@ def check():
         assert list(rollover["estimated_benefit_usd"]) == [994, 1029]
     assert "children[].age_band" in gcd.benefit_inputs("ga_caps").field.tolist()
     assert gcd.benefit_coverage("snap", "2027-01-01").status.iloc[0] == "available"
+    releases = gcd.benefit_releases()
+    assert list(releases.columns) == [name for name, _ in spec["releases"]]
+    assert set(releases.benefit_id) == set(programs)
+    assert releases.groupby("benefit_id").selected_today.sum().max() == 1
+    hcv = gcd.benefit_releases("hcv_tenant_based", backend="polars")
+    assert hcv["benefit_id"].to_list() == ["hcv_tenant_based"] * len(hcv)
+    print(f"{len(releases)} releases, {len(hcv)} for vouchers.")
     partial = gcd.assess_benefit(
         "wic_produce", state="GA", as_of="2027-01-01", issued_package="child"
     )
-    assert partial["questions"][0]["field"] == "substitution"
+    spanish = gcd.assess_benefit(
+        "wic_produce", state="GA", as_of="2027-01-01", issued_package="child", lang="es"
+    )
+    assert partial["questions"]["field"].tolist() == ["substitution"]
+    assert partial["reason_code"] == spanish["reason_code"] == "missing_fact"
+    assert partial["reason"] != spanish["reason"]
+    assert list(spanish["questions"].columns) == [name for name, _ in spec["questions"]]
+    # Household size, missing facts, errors and unavailable rules keep the columns.
+    caps = next(case["facts"] for case in cases if case["benefit"] == "ga_caps")
+    child = caps["children"][1]
+    bad = {**child, "age_band": "not_a_band"}
+    varied = pd.DataFrame(
+        {
+            "as_of": [caps["as_of"]] * 2 + ["2028-06-01"] + [caps["as_of"]] * 2,
+            "children": [[child], [child, child, child], [child], [child], [bad]],
+            "state": ["GA", "GA", "GA", "FL", "GA"],
+        }
+    )
+    others = {k: v for k, v in caps.items() if k not in ("as_of", "children", "state")}
+    for lang in ("en", "es"):
+        mixed = gcd.estimate_caps(data=varied, lang=lang, **others)
+        assert list(mixed.columns) == [name for name, _ in spec["estimate"]["ga_caps"]]
+        assert mixed["reason_code"].tolist() == [
+            "estimated",
+            "estimated",
+            "no_release_for_date",
+            "state_not_covered",
+            "invalid_field",
+        ]
     ids = [f"{i:05d}" for i in range(1, 1002)]
     for backend, frame in [("pandas", pd.DataFrame), ("polars", pl.DataFrame)]:
         mixed = gcd.estimate_wic(
@@ -76,6 +117,7 @@ def check():
             backend=backend,
         )
         assert list(mixed["status"]) == ["estimated", "needs_input", "invalid_input"]
+        assert list(mixed["reason_code"]) == ["estimated", "missing_fact", "invalid_field"]
         assert all(pd.isna(x) for x in list(mixed["estimated_benefit_usd"])[1:])
         many = gcd.estimate_wic(
             data=frame({"case_id": ids}),

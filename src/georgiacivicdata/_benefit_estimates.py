@@ -125,6 +125,7 @@ def estimate_wic(
     issuance_period: Literal["full_month", "partial_month", "unknown", "declined"] | None = ...,
     substitution: Literal["none", "full_juice", "half_jarred", "full_jarred", "unknown", "declined"]
     | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -148,6 +149,7 @@ def estimate_wic(
     issuance_period: Literal["full_month", "partial_month", "unknown", "declined"] | None = ...,
     substitution: Literal["none", "full_juice", "half_jarred", "full_jarred", "unknown", "declined"]
     | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -171,6 +173,7 @@ def estimate_wic(
     issuance_period: Literal["full_month", "partial_month", "unknown", "declined"] | None = ...,
     substitution: Literal["none", "full_juice", "half_jarred", "full_jarred", "unknown", "declined"]
     | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_wic(
@@ -193,6 +196,7 @@ def estimate_wic(
     issuance_period: Literal["full_month", "partial_month", "unknown", "declined"] | None = None,
     substitution: Literal["none", "full_juice", "half_jarred", "full_jarred", "unknown", "declined"]
     | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly WIC produce credit.
@@ -219,14 +223,20 @@ def estimate_wic(
     substitution : str, optional
         Food exchanged for produce credit. Use none only when confirmed. Choices include none,
         full_juice, half_jarred, full_jarred, unknown, declined.
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -251,7 +261,7 @@ def estimate_wic(
         "issuance_period": issuance_period,
         "substitution": substitution,
     }
-    return _estimate("wic_produce", data, backend, facts, typed=True)
+    return _estimate("wic_produce", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -285,6 +295,7 @@ def estimate_snap(
     shelter_cost: float | Decimal | str | None = ...,
     utility_responsibility: bool | None = ...,
     homeless_deduction: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -318,6 +329,7 @@ def estimate_snap(
     shelter_cost: float | Decimal | str | None = ...,
     utility_responsibility: bool | None = ...,
     homeless_deduction: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -351,6 +363,7 @@ def estimate_snap(
     shelter_cost: float | Decimal | str | None = ...,
     utility_responsibility: bool | None = ...,
     homeless_deduction: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_snap(
@@ -383,6 +396,7 @@ def estimate_snap(
     shelter_cost: float | Decimal | str | None = None,
     utility_responsibility: bool | None = None,
     homeless_deduction: bool | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly SNAP allotment.
@@ -454,14 +468,20 @@ def estimate_snap(
         Is the unit responsible for utilities or entitled to a utility allowance?
     homeless_deduction : bool, optional
         Is a homeless shelter deduction applicable?
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -523,7 +543,7 @@ def estimate_snap(
         "utility_responsibility": utility_responsibility,
         "homeless_deduction": homeless_deduction,
     }
-    return _estimate("snap", data, backend, facts, typed=True)
+    return _estimate("snap", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -563,6 +583,7 @@ def estimate_ssi(
     current_unearned: float | Decimal | str | None = ...,
     budget_earned: float | Decimal | str | None = ...,
     budget_unearned: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -602,6 +623,7 @@ def estimate_ssi(
     current_unearned: float | Decimal | str | None = ...,
     budget_earned: float | Decimal | str | None = ...,
     budget_unearned: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -641,6 +663,7 @@ def estimate_ssi(
     current_unearned: float | Decimal | str | None = ...,
     budget_earned: float | Decimal | str | None = ...,
     budget_unearned: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_ssi(
@@ -679,6 +702,7 @@ def estimate_ssi(
     current_unearned: float | Decimal | str | None = None,
     budget_earned: float | Decimal | str | None = None,
     budget_unearned: float | Decimal | str | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly federal SSI payment.
@@ -752,14 +776,20 @@ def estimate_ssi(
         What were gross ordinary earnings in the second calendar month before the payment month?
     budget_unearned : float or Decimal or str, optional
         What was ordinary unearned cash income in that same earlier budget month?
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -810,7 +840,7 @@ def estimate_ssi(
         "budget_earned": budget_earned,
         "budget_unearned": budget_unearned,
     }
-    return _estimate("ssi_federal", data, backend, facts, typed=True)
+    return _estimate("ssi_federal", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -888,6 +918,7 @@ def estimate_hcv(
     designated_welfare_rent: float | Decimal | str | None = ...,
     documented_ttp: float | Decimal | str | None = ...,
     monthly_adjusted_income: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -965,6 +996,7 @@ def estimate_hcv(
     designated_welfare_rent: float | Decimal | str | None = ...,
     documented_ttp: float | Decimal | str | None = ...,
     monthly_adjusted_income: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1042,6 +1074,7 @@ def estimate_hcv(
     designated_welfare_rent: float | Decimal | str | None = ...,
     documented_ttp: float | Decimal | str | None = ...,
     monthly_adjusted_income: float | Decimal | str | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_hcv(
@@ -1118,6 +1151,7 @@ def estimate_hcv(
     designated_welfare_rent: float | Decimal | str | None = None,
     documented_ttp: float | Decimal | str | None = None,
     monthly_adjusted_income: float | Decimal | str | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly tenant-based housing voucher assistance.
@@ -1224,14 +1258,21 @@ def estimate_hcv(
         Monthly total tenant payment in dollars. Omit to supply its components.
     monthly_adjusted_income : float or Decimal or str, optional
         Monthly adjusted income in dollars.
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids, payment_standard_usd, utility_allowance_usd, owner_payment_usd,
+        utility_reimbursement_usd and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -1292,7 +1333,7 @@ def estimate_hcv(
         "documented_ttp": documented_ttp,
         "monthly_adjusted_income": monthly_adjusted_income,
     }
-    return _estimate("hcv_tenant_based", data, backend, facts, typed=True)
+    return _estimate("hcv_tenant_based", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -1323,6 +1364,7 @@ def estimate_tanf(
     dependent_care_expenses: bool | None = ...,
     dependent_care: Sequence[DependentCare] | None = ...,
     child_only: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -1353,6 +1395,7 @@ def estimate_tanf(
     dependent_care_expenses: bool | None = ...,
     dependent_care: Sequence[DependentCare] | None = ...,
     child_only: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1383,6 +1426,7 @@ def estimate_tanf(
     dependent_care_expenses: bool | None = ...,
     dependent_care: Sequence[DependentCare] | None = ...,
     child_only: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_tanf(
@@ -1412,6 +1456,7 @@ def estimate_tanf(
     dependent_care_expenses: bool | None = None,
     dependent_care: Sequence[DependentCare] | None = None,
     child_only: bool | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly Georgia TANF cash grant.
@@ -1481,14 +1526,20 @@ def estimate_tanf(
         verified_monthly_expense.
     child_only : bool, optional
         Is this an approved child-only assistance unit?
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -1540,7 +1591,7 @@ def estimate_tanf(
         "dependent_care": dependent_care,
         "child_only": child_only,
     }
-    return _estimate("ga_tanf", data, backend, facts, typed=True)
+    return _estimate("ga_tanf", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -1560,6 +1611,7 @@ def estimate_grg(
     foster_care_or_per_diem: bool | None = ...,
     children: Sequence[Child] | None = ...,
     ongoing_month: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -1579,6 +1631,7 @@ def estimate_grg(
     foster_care_or_per_diem: bool | None = ...,
     children: Sequence[Child] | None = ...,
     ongoing_month: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1598,6 +1651,7 @@ def estimate_grg(
     foster_care_or_per_diem: bool | None = ...,
     children: Sequence[Child] | None = ...,
     ongoing_month: bool | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_grg(
@@ -1616,6 +1670,7 @@ def estimate_grg(
     foster_care_or_per_diem: bool | None = None,
     children: Sequence[Child] | None = None,
     ongoing_month: bool | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the monthly Georgia grandparent supplement.
@@ -1652,14 +1707,20 @@ def estimate_grg(
         tanf_receiving_or_approved_for_month.
     ongoing_month : bool, optional
         Is this an ongoing TANF payment month?
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -1697,7 +1758,7 @@ def estimate_grg(
         "children": children,
         "ongoing_month": ongoing_month,
     }
-    return _estimate("ga_grg_monthly", data, backend, facts, typed=True)
+    return _estimate("ga_grg_monthly", data, backend, facts, typed=True, lang=lang)
 
 
 @overload
@@ -1721,6 +1782,7 @@ def estimate_caps(
     provider_county: str | None = ...,
     provider_type: Literal["center", "family", "informal"] | None = ...,
     children: Sequence[Care] | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["pandas"],
 ) -> pd.DataFrame: ...
 @overload
@@ -1744,6 +1806,7 @@ def estimate_caps(
     provider_county: str | None = ...,
     provider_type: Literal["center", "family", "informal"] | None = ...,
     children: Sequence[Care] | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: Literal["polars"],
 ) -> pl.DataFrame: ...
 @overload
@@ -1767,6 +1830,7 @@ def estimate_caps(
     provider_county: str | None = ...,
     provider_type: Literal["center", "family", "informal"] | None = ...,
     children: Sequence[Care] | None = ...,
+    lang: Literal["en", "es"] = ...,
     backend: str | None = ...,
 ) -> Frame: ...
 def estimate_caps(
@@ -1789,6 +1853,7 @@ def estimate_caps(
     provider_county: str | None = None,
     provider_type: Literal["center", "family", "informal"] | None = None,
     children: Sequence[Care] | None = None,
+    lang: Literal["en", "es"] = "en",
     backend: str | None = None,
 ) -> Frame:
     """Estimate the weekly Georgia CAPS child care scholarship.
@@ -1846,14 +1911,20 @@ def estimate_caps(
         published_daily_rate, provider_county, provider_type, age_at_determination,
         age_exception, dfcs_custody, date_of_birth, qualifying_disability, negotiated_rate,
         authorized_weekly_rate, citizenship_requirement_met, immunization_requirement_met.
+    lang : {"en", "es"}, optional
+        Language of the reason and question text. Codes stay the same.
     backend : str, optional
         Choose pandas or polars, or use the package setting.
 
     Returns
     -------
     DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
+        One row per case, in order, with the same columns and types on every call:
+        case_id, status, reason_code, reason, reason_params, questions, ruleset_id,
+        amount_period, engine_revision, schedule_sha256, withdrawn, policy_references,
+        source_ids and estimated_benefit_usd.
+        Submitted facts are not repeated. A missing amount is unresolved:
+        use assess_benefit for the next question. See estimate_benefit.
 
     See Also
     --------
@@ -1902,240 +1973,4 @@ def estimate_caps(
         "provider_type": provider_type,
         "children": children,
     }
-    return _estimate("ga_caps", data, backend, facts, typed=True)
-
-
-@overload
-def estimate_liheap_heating(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: Literal["pandas"],
-) -> pd.DataFrame: ...
-@overload
-def estimate_liheap_heating(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: Literal["polars"],
-) -> pl.DataFrame: ...
-@overload
-def estimate_liheap_heating(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: str | None = ...,
-) -> Frame: ...
-def estimate_liheap_heating(
-    *,
-    data: Frame | None = None,
-    as_of: date | str | None = None,
-    state: str | None = None,
-    case_id: str | None = None,
-    ruleset_id: str | None = None,
-    household_size: int | None = None,
-    annual_income: float | Decimal | str | None = None,
-    fuel_credit: float | Decimal | str | None = None,
-    previous_component_payment: bool | None = None,
-    backend: str | None = None,
-) -> Frame:
-    """Estimate the seasonal Georgia LIHEAP heating award.
-
-    The accepted plan provides guidance. The API returns unavailable_rules
-    and a missing amount while the payment matrix is unavailable.
-    Use assess_benefit with include_trace=True for the guidance.
-
-    Parameters
-    ----------
-    data : pandas or Polars DataFrame, optional
-        One row per case. Shared facts cannot duplicate columns.
-    as_of : date or str, optional
-        Which date is the estimate for?
-    state : str, optional
-        In which state do you live?
-    case_id : str, optional
-        Optional opaque string for matching results to cases. Avoid personal identifiers.
-    ruleset_id : str, optional
-        Optional release ID returned by coverage or an earlier assessment.
-    household_size : int, optional
-        How many people are in the household?
-    annual_income : float or Decimal or str, optional
-        Annual household income in dollars for comparison with the published heating limits.
-    fuel_credit : float or Decimal or str, optional
-        Credit on this particular fuel account, in dollars.
-    previous_component_payment : bool, optional
-        Already received a regular or crisis benefit for this same component this program year?
-    backend : str, optional
-        Choose pandas or polars, or use the package setting.
-
-    Returns
-    -------
-    DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
-
-    See Also
-    --------
-    estimate_benefit, assess_benefit, benefit_inputs
-
-    Examples
-    --------
-    >>> result = estimate_liheap_heating(  # doctest: +SKIP
-    ...     as_of='2026-12-10',
-    ...     state='GA',
-    ...     household_size=2,
-    ...     annual_income=29000,
-    ...     fuel_credit=0,
-    ...     previous_component_payment=False,
-    ... )
-    >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
-    """
-    facts = {
-        "as_of": as_of,
-        "state": state,
-        "case_id": case_id,
-        "ruleset_id": ruleset_id,
-        "household_size": household_size,
-        "annual_income": annual_income,
-        "fuel_credit": fuel_credit,
-        "previous_component_payment": previous_component_payment,
-    }
-    return _estimate("ga_liheap_heating", data, backend, facts, typed=True)
-
-
-@overload
-def estimate_liheap_cooling(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: Literal["pandas"],
-) -> pd.DataFrame: ...
-@overload
-def estimate_liheap_cooling(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: Literal["polars"],
-) -> pl.DataFrame: ...
-@overload
-def estimate_liheap_cooling(
-    *,
-    data: Frame | None = ...,
-    as_of: date | str | None = ...,
-    state: str | None = ...,
-    case_id: str | None = ...,
-    ruleset_id: str | None = ...,
-    household_size: int | None = ...,
-    annual_income: float | Decimal | str | None = ...,
-    fuel_credit: float | Decimal | str | None = ...,
-    previous_component_payment: bool | None = ...,
-    backend: str | None = ...,
-) -> Frame: ...
-def estimate_liheap_cooling(
-    *,
-    data: Frame | None = None,
-    as_of: date | str | None = None,
-    state: str | None = None,
-    case_id: str | None = None,
-    ruleset_id: str | None = None,
-    household_size: int | None = None,
-    annual_income: float | Decimal | str | None = None,
-    fuel_credit: float | Decimal | str | None = None,
-    previous_component_payment: bool | None = None,
-    backend: str | None = None,
-) -> Frame:
-    """Estimate the seasonal Georgia LIHEAP cooling award.
-
-    The accepted plan provides guidance. The API returns unavailable_rules
-    and a missing amount while the payment matrix is unavailable.
-    Use assess_benefit with include_trace=True for the guidance.
-
-    Parameters
-    ----------
-    data : pandas or Polars DataFrame, optional
-        One row per case. Shared facts cannot duplicate columns.
-    as_of : date or str, optional
-        Which date is the estimate for?
-    state : str, optional
-        In which state do you live?
-    case_id : str, optional
-        Optional opaque string for matching results to cases. Avoid personal identifiers.
-    ruleset_id : str, optional
-        Optional release ID returned by coverage or an earlier assessment.
-    household_size : int, optional
-        How many people are in the household?
-    annual_income : float or Decimal or str, optional
-        Annual household income in dollars for comparison with the published heating limits.
-    fuel_credit : float or Decimal or str, optional
-        Credit on this particular fuel account, in dollars.
-    previous_component_payment : bool, optional
-        Already received a regular or crisis benefit for this same component this program year?
-    backend : str, optional
-        Choose pandas or polars, or use the package setting.
-
-    Returns
-    -------
-    DataFrame
-        Cases with status, ruleset_id, source_ids and estimated_benefit_usd.
-        Use assess_benefit to resolve a missing amount or ask questions.
-
-    See Also
-    --------
-    estimate_benefit, assess_benefit, benefit_inputs
-
-    Examples
-    --------
-    >>> result = estimate_liheap_cooling(  # doctest: +SKIP
-    ...     as_of='2026-12-10',
-    ...     state='GA',
-    ...     fuel_credit=0,
-    ...     previous_component_payment=False,
-    ... )
-    >>> result[["status", "estimated_benefit_usd"]].head()  # doctest: +SKIP
-    """
-    facts = {
-        "as_of": as_of,
-        "state": state,
-        "case_id": case_id,
-        "ruleset_id": ruleset_id,
-        "household_size": household_size,
-        "annual_income": annual_income,
-        "fuel_credit": fuel_credit,
-        "previous_component_payment": previous_component_payment,
-    }
-    return _estimate("ga_liheap_cooling", data, backend, facts, typed=True)
+    return _estimate("ga_caps", data, backend, facts, typed=True, lang=lang)
